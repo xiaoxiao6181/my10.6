@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title data-i18n-document-title="mobile.home.title">蚂蚁金服</title>
+    <link rel="stylesheet" href="./static/ant-ui.css?v=1">
+    <script src="/new/home/jquery.min.js"></script>
+    <script src="./static/utils.js?v=13"></script>
+    <script src="./static/i18n.js?v=7"></script>
+</head>
+<body>
+<main class="app-page white">
+    <header class="app-header">
+        <span id="siteName" data-i18n="mobile.home.title">蚂蚁金服</span>
+        <!-- <a class="lang-select" id="langEntry" href="./lang.html">中文 <span>⌄</span></a> -->
+    </header>
+
+    <div class="notice-bar">
+        <svg class="notice-icon" viewBox="0 0 24 24"><path d="M5 10v4h3l5 4V6l-5 4H5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M17 9c1 1 1 5 0 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <marquee id="noticeText" scrollamount="4" data-i18n="mobile.home.notice">客服即时给转帐存款卡号为准！乱转帐存款视为无效处理</marquee>
+    </div>
+
+    <section class="hero-card" id="heroSlider">
+        <div class="hero-track-wrap">
+            <div class="hero-track" id="heroTrack">
+                <a class="hero-link" id="heroLink0" href="javascript:;">
+                    <img class="hero-slide" src="/static/imgs/huandeng01.jpg" alt="">
+                </a>
+            </div>
+        </div>
+        <div class="dots" id="heroDots"><i class="active"></i></div>
+    </section>
+
+    <section class="quick-card">
+        <a class="quick-item" href="./login.html"><span class="quick-icon"><img src="/static/imgs/home01.png" alt=""></span><span data-i18n="mobile.auth.loginTitle">登录</span></a>
+        <a class="quick-item" href="./reg.html"><span class="quick-icon"><img src="/static/imgs/home02.png" alt=""></span><span data-i18n="mobile.auth.registerTitle">注册</span></a>
+        <a class="quick-item" id="quickKefu" href="#"><span class="quick-icon"><img src="/static/imgs/home03.png" alt=""></span><span data-i18n="mobile.common.service">在线客服</span></a>
+        <a class="quick-item" href="./recharge.html?v=13"><span class="quick-icon"><img src="/static/imgs/home04.png" alt=""></span><span data-i18n="mobile.home.deposit">存款</span></a>
+        <a class="quick-item" href="./cash.html?v=13"><span class="quick-icon"><img src="/static/imgs/home05.png" alt=""></span><span data-i18n="mobile.home.withdraw">取款</span></a>
+    </section>
+
+    <h2 class="section-title" data-i18n="mobile.home.stableProject">稳健项目</h2>
+    <section class="stable-list">
+        <a class="stable-item" href="./project.html?type=short">
+            <img class="stable-img" src="/static/imgs/home06.png" alt="">
+            <div>
+                <div class="stable-name" data-i18n="mobile.home.flexible">活期灵活</div>
+                <div class="rate-row"><span>1.86%</span> <span>2.08%</span> <span>2.71%</span></div>
+                <div class="stable-sub" data-i18n="mobile.home.title">蚂蚁金服</div>
+            </div>
+        </a>
+        <a class="stable-item" href="./project.html?type=long">
+            <img class="stable-img" src="/static/imgs/home06.png" alt="">
+            <div>
+                <div class="stable-name" data-i18n="mobile.home.longIncome">长期收益</div>
+                <div class="rate-row"><span>3.65%</span> <span>4.35%</span> <span>7.53%</span></div>
+                <div class="stable-sub" data-i18n="mobile.home.title">蚂蚁金服</div>
+            </div>
+        </a>
+    </section>
+</main>
+
+<nav class="tabbar">
+    <a class="tab active" href="./index.html" aria-label="首页" data-i18n-aria-label="mobile.common.home">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V21H5V11.5z"/><path d="M9 21v-6h6v6"/></svg><span data-i18n="mobile.common.home">首页</span>
+    </a>
+    <a class="tab" href="./project.html" aria-label="项目" data-i18n-aria-label="mobile.common.project">
+        <svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4z"/><path d="M9 16v-5M12 16V9M15 16v-7"/></svg><span data-i18n="mobile.common.project">项目</span>
+    </a>
+    <a class="tab" id="tabKefu" href="#" aria-label="在线客服" data-i18n-aria-label="mobile.common.service">
+        <svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 14 0"/><path d="M4 13h3v5H4zM17 13h3v5h-3z"/><path d="M18 18c-.8 2-2.7 3-6 3"/></svg><span data-i18n="mobile.common.service">在线客服</span>
+    </a>
+    <a class="tab" href="./user.html" aria-label="我的" data-i18n-aria-label="mobile.common.mine">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="mobile.common.mine">我的</span>
+    </a>
+</nav>
+
+<script>
+    var langNames = {
+        zh: '中文',
+        cht: '繁體',
+        en: 'English',
+        kor: '대한민국',
+        jp: '日本語',
+        xby: 'España',
+        alb: 'عربي',
+        de: 'Deutsch',
+        fa: 'Français',
+        lmny: 'România',
+        ydl: 'Italia',
+        tu: 'Türkiye',
+        hl: 'Nederland',
+        th: 'Thai',
+        vie: 'Vietnam'
+    };
+
+    var DEFAULT_SLIDES = [{ path: '/static/imgs/huandeng01.jpg', url: '' }];
+    var heroTimer = null;
+    var slideIndex = 0;
+    var slideCount = 0;
+    var touchStartX = 0;
+    var touchDeltaX = 0;
+    var isDragging = false;
+    var heroTrack = null;
+
+    function updateLangEntry() {
+        var lang = localStorage.getItem('lang') || (window.I18n && I18n.getLang ? I18n.getLang() : 'cht');
+        $('#langEntry').html((langNames[lang] || lang) + ' <span>⌄</span>');
+    }
+
+    function setServiceLink(url) {
+        $('#quickKefu,#tabKefu').attr('href', 'javascript:;');
+    }
+
+    function normalizeImage(path) {
+        return withImageBase(path || '/style/Public/newstyles/touzi1.png');
+    }
+
+    function normalizeSlides(list) {
+        if (!Array.isArray(list) || !list.length) {
+            return DEFAULT_SLIDES;
+        }
+
+        var slides = list.filter(function (item) {
+            return item && item.path;
+        }).map(function (item) {
+            return {
+                path: item.path,
+                url: item.url || ''
+            };
+        });
+
+        return slides.length ? slides : DEFAULT_SLIDES;
+    }
+
+    function goToSlide(nextIndex, animate) {
+        var slides = slideCount;
+        if (slides < 2) return;
+        if (animate === undefined) animate = true;
+
+        slideIndex = (nextIndex + slides) % slides;
+
+        var track = heroTrack;
+        if (!track) return;
+
+        if (!animate) {
+            track.style.transition = 'none';
+        } else {
+            track.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        }
+
+        track.style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
+
+        if (!animate) {
+            // force reflow to apply the no-transition position
+            track.offsetHeight;
+            track.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        }
+
+        $('#heroDots i').removeClass('active').eq(slideIndex).addClass('active');
+    }
+
+    function nextSlide() {
+        goToSlide(slideIndex + 1);
+        resetHeroTimer();
+    }
+
+    function resetHeroTimer() {
+        if (heroTimer) {
+            clearInterval(heroTimer);
+            heroTimer = null;
+        }
+        if (slideCount > 1) {
+            heroTimer = setInterval(nextSlide, 3500);
+        }
+    }
+
+    function renderHero(list) {
+        var slides = normalizeSlides(list);
+        slideCount = slides.length;
+        slideIndex = 0;
+
+        if (heroTimer) {
+            clearInterval(heroTimer);
+            heroTimer = null;
+        }
+
+        var track = document.getElementById('heroTrack');
+        if (!track) return;
+        heroTrack = track;
+
+        // Apply image base only for API-returned slides, not local defaults
+        var isFromApi = (list !== DEFAULT_SLIDES && list !== undefined);
+
+        // Build track HTML
+        track.innerHTML = slides.map(function (item, i) {
+            var href = item.url || 'javascript:;';
+            var src = isFromApi ? withImageBase(item.path) : item.path;
+            return '<a class="hero-link" id="heroLink' + i + '" href="' + href + '">' +
+                '<img class="hero-slide" src="' + src + '" alt="">' +
+                '</a>';
+        }).join('');
+
+        // Build dots
+        $('#heroDots').html(slides.map(function (_, dotIndex) {
+            return '<i class="' + (dotIndex === 0 ? 'active' : '') + '"></i>';
+        }).join(''));
+
+        // Reset track position
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0)';
+        track.offsetHeight;
+        track.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+
+        // Dots click
+        $('#heroDots i').on('click', function () {
+            var idx = $(this).index();
+            if (idx !== slideIndex) {
+                goToSlide(idx);
+                resetHeroTimer();
+            }
+        });
+
+        if (slideCount > 1) {
+            heroTimer = setInterval(nextSlide, 3500);
+            bindSwipe(track);
+        } else {
+            unbindSwipe(track);
+        }
+    }
+
+    // --- Touch swipe ---
+    function bindSwipe(el) {
+        if (!el) return;
+        unbindSwipe(el);
+
+        var onStart = function (e) {
+            touchStartX = e.touches ? e.touches[0].pageX : e.pageX;
+            touchDeltaX = 0;
+            isDragging = true;
+            if (heroTimer) {
+                clearInterval(heroTimer);
+                heroTimer = null;
+            }
+            el.style.transition = 'none';
+        };
+
+        var onMove = function (e) {
+            if (!isDragging) return;
+            var pageX = e.touches ? e.touches[0].pageX : e.pageX;
+            touchDeltaX = pageX - touchStartX;
+
+            var offset = -slideIndex * 100 + (touchDeltaX / el.offsetWidth) * 100;
+            el.style.transform = 'translateX(' + offset + '%)';
+        };
+
+        var onEnd = function () {
+            if (!isDragging) return;
+            isDragging = false;
+
+            el.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+
+            var threshold = 60;
+            if (touchDeltaX < -threshold) {
+                goToSlide(slideIndex + 1);
+            } else if (touchDeltaX > threshold) {
+                goToSlide(slideIndex - 1);
+            } else {
+                goToSlide(slideIndex);
+            }
+            resetHeroTimer();
+        };
+
+        el._swipeData = { onStart: onStart, onMove: onMove, onEnd: onEnd };
+
+        el.addEventListener('touchstart', onStart, { passive: true });
+        el.addEventListener('touchmove', onMove, { passive: true });
+        el.addEventListener('touchend', onEnd, { passive: true });
+
+        // Mouse support for desktop testing
+        el.addEventListener('mousedown', onStart);
+        el.addEventListener('mousemove', onMove);
+        el.addEventListener('mouseup', onEnd);
+        el.addEventListener('mouseleave', onEnd);
+    }
+
+    function unbindSwipe(el) {
+        if (!el || !el._swipeData) return;
+        var d = el._swipeData;
+        el.removeEventListener('touchstart', d.onStart);
+        el.removeEventListener('touchmove', d.onMove);
+        el.removeEventListener('touchend', d.onEnd);
+        el.removeEventListener('mousedown', d.onStart);
+        el.removeEventListener('mousemove', d.onMove);
+        el.removeEventListener('mouseup', d.onEnd);
+        el.removeEventListener('mouseleave', d.onEnd);
+        delete el._swipeData;
+    }
+
+    function loadHomeSlides() {
+        $.ajax({
+            url: '/index/index/slides',
+            type: 'get',
+            dataType: 'json',
+            success: function (res) {
+                if (res.code === 200 && Array.isArray(res.data) && res.data.length >= 1) {
+                    renderHero(res.data);
+                }
+            }
+        });
+    }
+
+    $(function () {
+        I18n.init().then(function () {
+        updateLangEntry();
+        setServiceLink();
+        renderHero(DEFAULT_SLIDES);
+        loadHomeSlides();
+        if (localStorage.getItem('token')) {
+            $.ajax({
+                url: '/index/index',
+                type: 'get',
+                dataType: 'json',
+                success: function (res) {
+                    if (res.code === 200 && res.data) {
+                        $('#siteName').text(res.data.webname || I18n.t('mobile.home.title'));
+                        $('#noticeText').text(res.data.notice || $('#noticeText').text());
+                        setServiceLink();
+                        renderHero(res.data.slides || res.data.side || []);
+                    } else {
+                        renderHero(DEFAULT_SLIDES);
+                    }
+                },
+                error: function () {
+                    renderHero(DEFAULT_SLIDES);
+                }
+            });
+        }
+        });
+    });
+</script>
+</body>
+</html>

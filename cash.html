@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title data-i18n-document-title="mobile.cash.title">提现</title>
+    <script>
+        (function (global) {
+            function ensureAppMsg() {
+                var mask = document.getElementById('appMsgMask');
+                if (mask) {
+                    return mask;
+                }
+                mask = document.createElement('div');
+                mask.id = 'appMsgMask';
+                mask.style.cssText = 'display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);';
+                mask.innerHTML = '<div style="width:100%;max-width:280px;background:#fff;border-radius:14px;overflow:hidden;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);"><div id="appMsgText" style="padding:28px 20px 18px;color:#111;font-size:16px;line-height:1.55;word-break:break-word;white-space:pre-wrap;"></div><button type="button" id="appMsgOk" style="width:100%;height:48px;border:0;border-top:1px solid #eee;background:#fff;color:#1988ff;font-size:17px;font-weight:600;">确定</button></div>';
+                (document.body || document.documentElement).appendChild(mask);
+                return mask;
+            }
+            function showAppMessage(message, onClose) {
+                message = message == null ? '' : String(message);
+                var mask = ensureAppMsg();
+                var text = document.getElementById('appMsgText');
+                var btn = document.getElementById('appMsgOk');
+                if (text) {
+                    text.textContent = message;
+                }
+                if (btn) {
+                    btn.textContent = (global.I18n && I18n.t) ? (I18n.t('mobile.common.confirm') || '确定') : '确定';
+                    btn.onclick = function () {
+                        mask.style.display = 'none';
+                        mask.classList.remove('show');
+                        if (typeof onClose === 'function') {
+                            onClose();
+                        }
+                    };
+                }
+                mask.style.display = 'flex';
+                mask.classList.add('show');
+            }
+            global.showAppMessage = showAppMessage;
+            global.alert = function (message) {
+                showAppMessage(message);
+            };
+        })(window);
+    </script>
+    <script src="/new/cash/jquery.min.js"></script>
+    <script src="./static/utils.js?v=13"></script>
+    <script src="./static/i18n.js?v=7"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #fff;
+        }
+
+        .topbar {
+            position: relative;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #ededed;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #1988ff;
+            border-bottom: 2px solid #1988ff;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .content {
+            padding: 16px 22px 0;
+        }
+
+        .bank-panel {
+            position: relative;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 28px;
+            overflow: hidden;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #5b8af6 0%, #416df4 100%);
+            color: #fff;
+        }
+
+        .bank-panel::before,
+        .bank-panel::after {
+            content: "";
+            position: absolute;
+            border: 2px solid rgba(255,255,255,.12);
+            transform: rotate(45deg);
+        }
+
+        .bank-panel::before {
+            right: -28px;
+            top: 13px;
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            transform: none;
+        }
+
+        .bank-panel::after {
+            right: -2px;
+            top: 38px;
+            width: 35px;
+            height: 35px;
+        }
+
+        .avatar {
+            position: relative;
+            z-index: 1;
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #fff;
+            color: #416df4;
+        }
+
+        .avatar svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+        }
+
+        .bank-account {
+            position: relative;
+            z-index: 1;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .form {
+            margin-top: 16px;
+        }
+
+        .form-row {
+            min-height: 53px;
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            align-items: center;
+            border-bottom: 1px solid #ededed;
+            font-size: 15px;
+        }
+
+        .form-row label {
+            color: #111827;
+        }
+
+        .value,
+        .field {
+            min-width: 0;
+            color: #111827;
+            font-size: 15px;
+        }
+
+        .field {
+            width: 100%;
+            border: 0;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .field::placeholder {
+            color: #b7bdc6;
+        }
+
+        .select-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-wrap select {
+            width: 100%;
+            height: 40px;
+            padding: 0 40px 0 15px;
+            border: 1px solid #d6d6d6;
+            border-radius: 7px;
+            outline: none;
+            appearance: none;
+            background: #fff;
+            color: #111827;
+            font: inherit;
+        }
+
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #b7b7b7;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .rule {
+            min-height: 49px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #ededed;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .submit-wrap {
+            padding-top: 64px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            border: 0;
+            border-radius: 28px;
+            background: #a7c9fb;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color .18s ease, opacity .18s ease;
+        }
+
+        .submit-btn.active {
+            background: #1f7cff;
+        }
+
+        .submit-btn:active {
+            opacity: .86;
+        }
+
+        .submit-btn[disabled] {
+            opacity: .65;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="back" href="./user.html" aria-label="返回" data-i18n-aria-label="mobile.common.back"></a>
+            <span data-i18n="mobile.cash.title">提现</span>
+        </header>
+
+        <section class="content">
+            <!-- 银行卡账号卡片暂时隐藏
+            <div class="bank-panel">
+                <div class="avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M5 20c1.2-3.4 4-5.2 7-5.2s5.8 1.8 7 5.2"></path>
+                    </svg>
+                </div>
+                <div class="bank-account" id="bankAccount">--</div>
+            </div>
+            -->
+
+            <div class="form">
+                <div class="form-row">
+                    <label data-i18n="mobile.cash.balance">当前余额</label>
+                    <span class="value" id="balance">0.00</span>
+                </div>
+                <div class="form-row">
+                    <label for="money" data-i18n="mobile.cash.amount">提现金额</label>
+                    <input class="field" id="money" type="number" inputmode="decimal" min="0" step="0.01" placeholder="提现金额" data-i18n-placeholder="mobile.cash.amount">
+                </div>
+                <div class="form-row">
+                    <label for="payType" data-i18n="mobile.cash.payType">提现方式</label>
+                    <div class="select-wrap">
+                        <select id="payType">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label data-i18n="mobile.cash.actualDeduct">实际扣除余额</label>
+                    <span class="value" id="actualDeduct">0.00</span>
+                </div>
+                <div class="form-row">
+                    <label for="pwd" data-i18n="mobile.cash.password">交易密码</label>
+                    <input class="field" id="pwd" type="password" maxlength="20" placeholder="交易密码" data-i18n-placeholder="mobile.cash.password">
+                </div>
+
+                <div class="rule">1. <span data-i18n="mobile.cash.min">单笔最低提现</span>：￥ <span id="cashMin">10.00</span></div>
+                <div class="rule">2. <span data-i18n="mobile.cash.time">每日提现时间</span>：<span id="cashTime">10:00:00-22:00:00</span></div>
+                <div class="rule">3. <span data-i18n="mobile.cash.fee">提现手续费</span>：<span id="cashCharge">1.00%</span></div>
+            </div>
+
+            <div class="submit-wrap">
+                <button class="submit-btn" id="submitBtn" type="button" data-i18n="mobile.common.submit">提交</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var cashState = {
+                bankId: '',
+                balance: 0,
+                min: 0,
+                max: 0,
+                type: ''
+            };
+
+            function getSelectedRate() {
+                var rate = parseFloat($('#payType option:selected').attr('data-rate'));
+                return isFinite(rate) && rate > 0 ? rate : 1;
+            }
+
+            function getDeductAmount() {
+                var money = getMoney();
+                if (!isFinite(money) || money <= 0) {
+                    return 0;
+                }
+                return money * getSelectedRate();
+            }
+
+            function moneyText(value) {
+                var number = parseFloat(value);
+                if (!isFinite(number)) {
+                    number = 0;
+                }
+                return number.toFixed(2);
+            }
+
+            function showMessage(message) {
+                if (window.showAppMessage) {
+                    showAppMessage(message || I18n.t('mobile.common.failed'));
+                    return;
+                }
+                var mask = document.getElementById('appMsgMask');
+                var text = document.getElementById('appMsgText');
+                if (mask && text) {
+                    text.textContent = message || I18n.t('mobile.common.failed');
+                    mask.style.display = 'flex';
+                    mask.classList.add('show');
+                }
+            }
+
+            function maskAccount(account) {
+                var text = $.trim(String(account || ''));
+                if (!text) {
+                    return '--';
+                }
+                if (text.indexOf('*') >= 0) {
+                    return text;
+                }
+                var raw = text.replace(/\s+/g, '');
+                if (raw.length <= 4) {
+                    return raw;
+                }
+                return raw.slice(0, 2) + '*****' + raw.slice(-2);
+            }
+
+            function getMoney() {
+                return parseFloat($('#money').val());
+            }
+
+            function validateForm() {
+                var money = getMoney();
+                var deductMoney = getDeductAmount();
+                var pwd = $.trim($('#pwd').val());
+
+                if (!cashState.bankId) {
+                    return I18n.t('mobile.cash.bindBankFirst');
+                }
+                if (!cashState.type) {
+                    return I18n.t('mobile.cash.payTypeRequired');
+                }
+                if (!isFinite(money) || money <= 0) {
+                    return I18n.t('mobile.cash.amountRequired');
+                }
+                if (cashState.min && deductMoney < cashState.min) {
+                    return I18n.t('mobile.cash.minError', { amount: moneyText(cashState.min) });
+                }
+                if (cashState.max && deductMoney > cashState.max) {
+                    return I18n.t('mobile.cash.maxError', { amount: moneyText(cashState.max) });
+                }
+                if (cashState.balance && deductMoney > cashState.balance) {
+                    return I18n.t('mobile.cash.balanceError');
+                }
+                if (pwd.length < 4 || pwd.length > 20) {
+                    return I18n.t('mobile.cash.passwordLength');
+                }
+                return '';
+            }
+
+            function updateSubmitState() {
+                $('#actualDeduct').text(moneyText(getDeductAmount()));
+                $('#submitBtn').toggleClass('active', !validateForm());
+            }
+
+            function applyCashInfo(data) {
+                var user = data.user || {};
+                var bank = data.bank || {};
+                var charge = parseFloat(data.cash_charge);
+
+                cashState.bankId = bank.id || '';
+                cashState.balance = parseFloat(user.money) || 0;
+                cashState.min = parseFloat(data.cash_min) || 0;
+                cashState.max = parseFloat(data.cash_max) || 0;
+
+                $('#balance').text(moneyText(cashState.balance));
+                $('#bankAccount').text(maskAccount(bank.account));
+                $('#cashMin').text(moneyText(cashState.min || 10));
+                $('#cashTime').text((data.cash_start || '10:00:00') + '-' + (data.cash_end || '22:00:00'));
+                $('#cashCharge').text((isFinite(charge) ? charge : 1).toFixed(2) + '%');
+                updateSubmitState();
+            }
+
+            function loadPayType() {
+                $.ajax({
+                    url: '/index/index/getpay',
+                    type: 'get',
+                    data: { scene: 'cash' },
+                    dataType: 'json',
+                    success: function (res) {
+                        var list = res.list || (res.data && res.data.list) || res.data || [];
+                        if (!Array.isArray(list) || !list.length) {
+                            return;
+                        }
+
+                        var html = '<option value="">请选择</option>';
+                        list.forEach(function (item) {
+                            if (item && item.name) {
+                                html += '<option value="' + item.name + '" data-rate="' + (item.rate || 1) + '">' + item.name + '</option>';
+                            }
+                        });
+                        $('#payType').html(html);
+                        updateSubmitState();
+                    }
+                });
+            }
+
+            function loadCashInfo() {
+                $.ajax({
+                    url: '/index/user/cash',
+                    type: 'get',
+                    dataType: 'json',
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+                        if (res.code === 200 && res.data) {
+                            applyCashInfo(res.data);
+                        }
+                    }
+                });
+            }
+
+            function submitCash() {
+                var error = validateForm();
+                if (error) {
+                    showMessage(error);
+                    return;
+                }
+
+                $('#submitBtn').prop('disabled', true);
+                $.ajax({
+                    type: 'post',
+                    url: '/index/user/cash',
+                    dataType: 'json',
+                    data: {
+                        money: getMoney().toFixed(2),
+                        pwd: $.trim($('#pwd').val()),
+                        bank: cashState.bankId,
+                        type: cashState.type
+                    },
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+                        if (res.code === 1 || res.code === 200) {
+                            showMessage(res.info || res.msg || I18n.t('mobile.common.submitSuccess'));
+                            window.location.href = './user.html';
+                            return;
+                        }
+                        showMessage(res.info || res.msg || I18n.t('mobile.common.submitFailed'));
+                    },
+                    error: function () {
+                        showMessage(I18n.t('mobile.common.submitRetryFailed'));
+                    },
+                    complete: function () {
+                        $('#submitBtn').prop('disabled', false);
+                        updateSubmitState();
+                    }
+                });
+            }
+
+            $('#money,#pwd,#payType').on('input change', updateSubmitState);
+            $('#payType').on('change', function () {
+                cashState.type = $(this).val() || '';
+                updateSubmitState();
+            });
+            $('#submitBtn').on('click', submitCash);
+            loadCashInfo();
+            loadPayType();
+        })();
+    </script>
+</body>
+</html>

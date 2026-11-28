@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"/>
+        <title></title>
+        <link href="/style/css/auth.css" rel="stylesheet">
+        <link href="/style/css/public.css" rel="stylesheet">
+        <script src="/style/css/jquery.js"></script>
+		<script src="./static/utils.js"></script>
+
+		<script src="./static/i18n.js?v=7"></script>
+        <script src="/style/css/yii.js"></script>
+        <script src="/style/css/public.js"></script>
+        <style>
+            .fanl {
+                position: absolute;
+            }
+
+            .titl {
+                margin: 0 auto;
+            }
+        </style>
+    </head>
+    <body>
+        <div>
+            <div class="top">
+                <a onclick="history.go(-1)" class="fanl">
+                    <img src="/style/css/fan.png" class="fantu" alt="">
+                    <!-- <div class="close">關閉</div> -->
+                </a>
+                <div class="titl" data-i18n="smrz">實名認證</div>
+            </div>
+            <div class="cont">
+                <div style="width:100%;height:2rem;"></div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-name required">
+                        <label class="kaizi" for="name"  data-i18n="xingming">姓名</label>
+                        <input type="text" class="inps-margin-left" name="name" id="name" aria-required="true">
+                    </div>
+                </div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-idcard required">
+                        <label class="kaizi" for="userauthform-idcard"  >身份证号</label>
+                        <input type="text" class="inps" name="idcard" id="idcard" aria-required="true">
+                    </div>
+                </div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-idcard required">
+                        <label class="kaizi" for="userauthform-idcard"  data-i18n="khyh">開戶銀行</label>
+                        <input type="text" class="inps" name="bank" id="bank" aria-required="true">
+                    </div>
+                </div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-idcard required">
+                        <label class="kaizi" for="userauthform-idcard"  data-i18n="yhkh">銀行卡號</label>
+                        <input type="text" class="inps" name="account" id="account" aria-required="true">
+                    </div>
+                </div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-idcard required">
+                        <label class="kaizi" for="userauthform-idcard"  data-i18n="zfb">支付寶</label>
+                        <input type="text" class="inps" name="area" id="area" aria-required="true">
+                    </div>
+                </div>
+                <div class="kai">
+                    <div class="form-group field-userauthform-idcard required">
+                        <label class="kaizi" for="userauthform-idcard">USDT</label>
+                        <input type="text" class="inps" name="usdt" id="usdt" aria-required="true">
+                    </div>
+                </div>
+				<p style="margin-left: 2.6rem;font-size: 1.5rem; margin-top: 1rem;display: none;" id="tip"><span data-i18n="lxzxkf"></span>！！！</p>
+                <button type="button" id="sub_btn" class="tijiao"  data-i18n="queding">確定</button>
+            </div>
+        </div>
+        <div id="msgBox" style="width: 100%;background-color: rgba(0,0,0,0.25);height: 1000px;position: fixed;top: 0;left: 0;z-index: 9999;font-size:1rem;display: none;">
+            <div style="width: 80%;margin-top: 40%;margin-left: 10%;background-color: #fff;border-radius: 5px;overflow: hidden;">
+                <div id="msgTitle" style="padding:10px 20px;background-color: #4f79bc;color:#fff;" data-i18n="tishi">提示</div>
+                <div id="msgContent" style="padding:20px;line-height: 25px;" data-i18n="neirong">内容</div>
+                <div id="msgBtn" style="padding: 10px 20px;text-align: right;border-top: 1px solid #eee;">
+                    <input type="button" value="確定" data-i18n="queding" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;"/>
+                    <input type="button" value="取消" data-i18n="quxiao" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;"/>
+                </div>
+            </div>
+        </div>
+        <script>
+			I18n.init().then(() => {})
+			$.ajax({
+			    url: "/index/user/certification",
+			    type: "get",
+			    dataType: "json",
+			    success: function(res) {
+					if(res.code==200){
+						if(res.data){
+							$("input").prop("readonly", true);
+							$('#bank').val(res.data.bank);
+							$('#name').val(res.data.name);
+							$('#area').val(res.data.area);
+							$('#account').val(res.data.account);
+							$('#usdt').val(res.data.usdt);
+							$('#idcard').val(res.data.idcard);
+							$("#tip").show()
+							$("#sub_btn").hide()
+						}
+						// $('#usermoney').text(res.data.userInfo.money)
+					}
+				},
+			})
+            $("#sub_btn").on("click", function() {
+                var bank = $('#bank').val();
+                var name = $('#name').val();
+                var area = $('#area').val();
+                var account = $('#account').val();
+                var usdt = $('#usdt').val();
+                var idcard=$('#idcard').val();
+                // if (account.length < 10) {
+                //     msg("錯誤","請輸入銀行卡號",1);
+                //     return false;
+                // // }
+                if (name.length < 2) {
+                    msg(I18n.t('cuowu'), I18n.t('qsrxm'), 1);
+                    return false;
+                }
+                // if (bank.length < 2) {
+                //     msg("錯誤","請輸入開戶銀行",1);
+                //     return false;
+                // }
+                //   if (area.length < 2) {
+                //     msg("错误","请输入支付宝账号",1);
+                //     return false;
+                // }
+                var url = "/index/user/add_card";
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: {
+                        'bank': bank,
+                        'account': account,
+                        'name': name,
+                        'area': area,
+                        'usdt': usdt,
+                        'idcard':idcard
+                    },
+                    dataType: "json",
+                    success: function(result) {
+						if (result.code == 1) {
+						    msg(I18n.t('cg'), result.info, 2, './user.html');
+						} else {
+						    msg(I18n.t('cuowu'), result.info, 1);
+						}
+                
+                    }
+                });
+            })
+            function msg(title, content, type, url) {
+                $("#msgTitle").html(title);
+                $("#msgContent").html(content);
+                if (type == 1) {
+                    var btn = `<input type="button" value="${I18n.t('queding')}" onclick="$('#msgBox').hide();" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;font-size: 1rem;"/>`;
+                } else {
+                    var btn = `<input type="button" value="${I18n.t('queding')}" onclick="window.location.href='${url}'" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;font-size: 1rem;"/>`;
+                }
+                $("#msgBtn").html(btn);
+                $("#msgBox").show();
+            }
+        </script>
+    </body>
+</html>

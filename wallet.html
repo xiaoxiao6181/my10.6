@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title data-i18n-document-title="mobile.wallet.title">提现账户</title>
+    <script>
+        (function (global) {
+            function ensureAppMsg() {
+                var mask = document.getElementById('appMsgMask');
+                if (mask) {
+                    return mask;
+                }
+                mask = document.createElement('div');
+                mask.id = 'appMsgMask';
+                mask.style.cssText = 'display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);';
+                mask.innerHTML = '<div style="width:100%;max-width:280px;background:#fff;border-radius:14px;overflow:hidden;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);"><div id="appMsgText" style="padding:28px 20px 18px;color:#111;font-size:16px;line-height:1.55;word-break:break-word;white-space:pre-wrap;"></div><button type="button" id="appMsgOk" style="width:100%;height:48px;border:0;border-top:1px solid #eee;background:#fff;color:#1988ff;font-size:17px;font-weight:600;">确定</button></div>';
+                (document.body || document.documentElement).appendChild(mask);
+                return mask;
+            }
+            function showAppMessage(message, onClose) {
+                message = message == null ? '' : String(message);
+                var mask = ensureAppMsg();
+                var text = document.getElementById('appMsgText');
+                var btn = document.getElementById('appMsgOk');
+                if (text) {
+                    text.textContent = message;
+                }
+                if (btn) {
+                    btn.textContent = (global.I18n && I18n.t) ? (I18n.t('mobile.common.confirm') || '确定') : '确定';
+                    btn.onclick = function () {
+                        mask.style.display = 'none';
+                        mask.classList.remove('show');
+                        if (typeof onClose === 'function') {
+                            onClose();
+                        }
+                    };
+                }
+                mask.style.display = 'flex';
+                mask.classList.add('show');
+            }
+            global.showAppMessage = showAppMessage;
+            global.alert = function (message) {
+                showAppMessage(message);
+            };
+        })(window);
+    </script>
+    <script src="/new/user/jquery.min.js"></script>
+    <script src="./static/utils.js"></script>
+    <script src="./static/i18n.js?v=14"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+
+        .topbar {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border-bottom: 1px solid #ededed;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #111827;
+            border-bottom: 2px solid #111827;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .add-page .back {
+            border-color: #1988ff;
+        }
+
+        .wallet-home {
+            padding: 22px 28px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 24px;
+            background: #6870f8;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-btn:active,
+        .submit-btn:active {
+            opacity: .86;
+        }
+
+        .bank-card {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 6px rgba(31, 41, 55, .08);
+        }
+
+        .edit-btn {
+            display: none;
+            width: 100%;
+            height: 40px;
+            margin-top: 14px;
+            border: 1px solid #6870f8;
+            border-radius: 20px;
+            background: #fff;
+            color: #6870f8;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bank-name {
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .bank-meta {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .form {
+            background: #fff;
+        }
+
+        .form-row {
+            min-height: 53px;
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            align-items: center;
+            padding: 0 22px;
+            border-bottom: 1px solid #ededed;
+            font-size: 15px;
+        }
+
+        .form-row label {
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .field {
+            width: 100%;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: #111827;
+            font: inherit;
+        }
+
+        .field::placeholder {
+            color: #b7bdc6;
+        }
+
+        .submit-wrap {
+            padding: 37px 51px 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            border: 0;
+            border-radius: 28px;
+            background: #93c9f9;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color .18s ease, opacity .18s ease;
+        }
+
+        .submit-btn.active {
+            background: #1f7cff;
+        }
+
+        .submit-btn[disabled] {
+            opacity: .65;
+            cursor: default;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="page" id="page">
+        <header class="topbar">
+            <a class="back" id="backLink" href="./user.html" aria-label="返回" data-i18n-aria-label="mobile.common.back"></a>
+            <span id="title" data-i18n="mobile.wallet.title">提现账户</span>
+        </header>
+
+        <section class="wallet-home" id="walletHome">
+            <button class="primary-btn" id="addCardBtn" type="button" data-i18n="mobile.wallet.addBank">添加银行卡</button>
+            <div class="bank-card" id="bankCard">
+                <div class="bank-name" id="bankName"></div>
+                <div class="bank-meta" id="bankAccount"></div>
+                <div class="bank-meta" id="bankArea"></div>
+                <div class="bank-meta" id="bankUser"></div>
+                <div class="bank-meta" id="bankIdcard"></div>
+                <div class="bank-meta" id="bankAlipay"></div>
+                <div class="bank-meta" id="bankUsdt"></div>
+                <button class="edit-btn" id="editCardBtn" type="button" data-i18n="mobile.wallet.editBank">编辑</button>
+            </div>
+        </section>
+
+        <section class="form hidden" id="bindForm">
+            <div class="form-row">
+                <label for="bank" data-i18n="mobile.wallet.bankNameLabel">银行名称:</label>
+                <input class="field" id="bank" type="text" autocomplete="off" placeholder="请输入银行名称" data-i18n-placeholder="mobile.wallet.bankNamePlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="area" data-i18n="mobile.wallet.bankBranchLabel">开户支行:</label>
+                <input class="field" id="area" type="text" autocomplete="off" placeholder="请输入开户支行" data-i18n-placeholder="mobile.wallet.bankBranchPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="name" data-i18n="mobile.wallet.receiverLabel">收款人姓名:</label>
+                <input class="field" id="name" type="text" autocomplete="off" placeholder="请输入收款人姓名" data-i18n-placeholder="mobile.wallet.receiverPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="idcard" data-i18n="mobile.wallet.idcardLabel">身份证号:</label>
+                <input class="field" id="idcard" type="text" autocomplete="off" placeholder="请输入身份证号" data-i18n-placeholder="mobile.wallet.idcardPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="account" data-i18n="mobile.wallet.bankAccountLabel">银行账号:</label>
+                <input class="field" id="account" type="text" inputmode="numeric" autocomplete="off" placeholder="请输入银行账号" data-i18n-placeholder="mobile.wallet.bankAccountPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="alipay" data-i18n="mobile.wallet.alipayLabel">支付宝:</label>
+                <input class="field" id="alipay" type="text" autocomplete="off" placeholder="请输入支付宝账号" data-i18n-placeholder="mobile.wallet.alipayPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="usdt" data-i18n="mobile.wallet.usdtLabel">USDT地址:</label>
+                <input class="field" id="usdt" type="text" autocomplete="off" placeholder="请输入USDT地址" data-i18n-placeholder="mobile.wallet.usdtPlaceholder">
+            </div>
+
+            <div class="submit-wrap">
+                <button class="submit-btn" id="submitBtn" type="button" data-i18n="mobile.common.submit">提交</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var pageQuery = new URLSearchParams(window.location.search);
+            var isAddPage = pageQuery.get('add') === '1';
+            var isEditPage = pageQuery.get('edit') === '1';
+
+            function showMessage(message, onClose) {
+                if (window.showAppMessage) {
+                    showAppMessage(message || I18n.t('mobile.common.failed'), onClose);
+                    return;
+                }
+                alert(message || I18n.t('mobile.common.failed'));
+                if (typeof onClose === 'function') {
+                    onClose();
+                }
+            }
+
+            function bindSuccessText() {
+                var mapped = I18n.t('mobile.wallet.bindSuccess');
+                if (mapped && mapped !== 'mobile.wallet.bindSuccess') {
+                    return mapped;
+                }
+                var lang = (I18n.getLang && I18n.getLang()) || '';
+                if (lang === 'en') {
+                    return 'Binding successful';
+                }
+                if (lang === 'cht') {
+                    return '綁定成功';
+                }
+                return '绑定成功';
+            }
+
+            function cleanText(selector) {
+                return $.trim($(selector).val()).replace(/\s+/g, ' ');
+            }
+
+            function cleanAccount(value) {
+                return $.trim(value).replace(/[^\d]/g, '');
+            }
+
+            function getPayload() {
+                return {
+                    bank: cleanText('#bank'),
+                    area: cleanText('#area'),
+                    name: cleanText('#name'),
+                    account: cleanAccount($('#account').val()),
+                    alipay: cleanText('#alipay'),
+                    usdt: $.trim($('#usdt').val()).replace(/\s+/g, ''),
+                    idcard: $.trim($('#idcard').val()).replace(/\s+/g, '')
+                };
+            }
+
+            function validatePayload(payload) {
+                if (payload.bank.length < 2 || payload.bank.length > 30) {
+                    return I18n.t('mobile.wallet.bankNameInvalid');
+                }
+                if (payload.area.length < 2 || payload.area.length > 100) {
+                    return I18n.t('mobile.wallet.bankBranchInvalid');
+                }
+                if (!/^[\u4e00-\u9fa5A-Za-z\s·.]{2,20}$/.test(payload.name)) {
+                    return I18n.t('mobile.wallet.receiverInvalid');
+                }
+                if (!/^[0-9A-Za-zXx()]{8,20}$/.test(payload.idcard)) {
+                    return I18n.t('mobile.wallet.idcardInvalid');
+                }
+                if (!/^\d{8,30}$/.test(payload.account)) {
+                    return I18n.t('mobile.wallet.bankAccountInvalid');
+                }
+                if (payload.alipay && (payload.alipay.length < 2 || payload.alipay.length > 64)) {
+                    return I18n.t('mobile.wallet.alipayInvalid');
+                }
+                if (payload.usdt && (payload.usdt.length < 10 || payload.usdt.length > 80 || !/^[0-9A-Za-z]+$/.test(payload.usdt))) {
+                    return I18n.t('mobile.wallet.usdtInvalid');
+                }
+                return '';
+            }
+
+            function updateSubmitState() {
+                var error = validatePayload(getPayload());
+                $('#submitBtn').toggleClass('active', !error);
+            }
+
+            function fillBank(bank) {
+                if (!bank || !bank.id) {
+                    return;
+                }
+                $('#bankName').text(bank.bank || I18n.t('mobile.recharge.bankCard'));
+                $('#bankAccount').text(I18n.t('mobile.wallet.bankAccountLabel') + ' ' + (bank.account || ''));
+                $('#bankArea').text(I18n.t('mobile.wallet.bankBranchLabel') + ' ' + (bank.area || ''));
+                $('#bankUser').text(I18n.t('mobile.wallet.receiverLabel') + ' ' + (bank.name || ''));
+                $('#bankIdcard').text(I18n.t('mobile.wallet.idcardLabel') + ' ' + (bank.idcard || ''));
+                $('#bankAlipay').text(I18n.t('mobile.wallet.alipayLabel') + ' ' + (bank.alipay || ''));
+                $('#bankUsdt').text(I18n.t('mobile.wallet.usdtLabel') + ' ' + (bank.usdt || ''));
+                $('#bankCard').show();
+                $('#editCardBtn').show();
+            }
+
+            function fillForm(bank) {
+                if (!bank || !bank.id) {
+                    return;
+                }
+                $('#bank').val(bank.bank || '');
+                $('#area').val(bank.area || '');
+                $('#name').val(bank.name || '');
+                $('#idcard').val(bank.idcard || '');
+                $('#account').val(bank.account || '');
+                $('#alipay').val(bank.alipay || '');
+                $('#usdt').val(bank.usdt || '');
+                updateSubmitState();
+            }
+
+            function loadBank() {
+                $.ajax({
+                    url: '/index/user/certification',
+                    type: 'get',
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.code === 200 && res.data) {
+                            fillBank(res.data);
+                        }
+                    }
+                });
+            }
+
+            function loadBankRaw(done) {
+                $.ajax({
+                    url: '/index/user/bank_info',
+                    type: 'get',
+                    dataType: 'json',
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+                        if (res.code === 200 && res.data && res.data.id) {
+                            done(res.data);
+                            return;
+                        }
+                        showMessage(I18n.t('mobile.wallet.editEmpty'));
+                        window.location.href = './wallet.html';
+                    },
+                    error: function () {
+                        showMessage(I18n.t('mobile.common.submitRetryFailed'));
+                    }
+                });
+            }
+
+            function render() {
+                if (!isAddPage && !isEditPage) {
+                    $('#title').attr('data-i18n', 'mobile.wallet.title').text(I18n.t('mobile.wallet.title'));
+                    $('#walletHome').removeClass('hidden');
+                    $('#bindForm').addClass('hidden');
+                    $('#backLink').attr('href', './user.html');
+                    $('#page').removeClass('add-page');
+                    loadBank();
+                    return;
+                }
+
+                $('#title').attr('data-i18n', isEditPage ? 'mobile.wallet.editTitle' : 'mobile.wallet.bindTitle')
+                    .text(isEditPage ? I18n.t('mobile.wallet.editTitle') : I18n.t('mobile.wallet.bindTitle'));
+                $('#walletHome').addClass('hidden');
+                $('#bindForm').removeClass('hidden');
+                $('#backLink').attr('href', './wallet.html');
+                $('#page').addClass('add-page');
+                if (isEditPage) {
+                    loadBankRaw(fillForm);
+                    return;
+                }
+                updateSubmitState();
+            }
+
+            function submitCard() {
+                var payload = getPayload();
+                var error = validatePayload(payload);
+
+                if (error) {
+                    showMessage(error);
+                    return;
+                }
+
+                $('#submitBtn').prop('disabled', true);
+                $.ajax({
+                    type: 'post',
+                    url: isEditPage ? '/index/user/edit_card' : '/index/user/add_card',
+                    dataType: 'json',
+                    data: payload,
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+                        if (res.code === 1 || res.code === 200) {
+                            showMessage(bindSuccessText(), function () {
+                                window.location.href = './wallet.html';
+                            });
+                            return;
+                        }
+                        showMessage(res.info || res.msg || I18n.t('mobile.common.submitFailed'));
+                    },
+                    error: function () {
+                        showMessage(I18n.t('mobile.common.submitRetryFailed'));
+                    },
+                    complete: function () {
+                        $('#submitBtn').prop('disabled', false);
+                        updateSubmitState();
+                    }
+                });
+            }
+
+            $('#addCardBtn').on('click', function () {
+                window.location.href = './wallet.html?add=1';
+            });
+            $('#editCardBtn').on('click', function () {
+                window.location.href = './wallet.html?edit=1';
+            });
+            $('#bank,#area,#name,#idcard,#account,#alipay,#usdt').on('input', updateSubmitState);
+            $('#submitBtn').on('click', submitCard);
+
+            if (window.I18n && typeof I18n.init === 'function') {
+                I18n.init().then(render, render);
+            } else {
+                render();
+            }
+        })();
+    </script>
+</body>
+</html>

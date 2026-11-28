@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n-document-title="mobile.invest.title">项目订单</title>
+    <script src="/new/invest/jquery.min.js"></script>
+    <script src="./static/utils.js"></script>
+    <script src="./static/i18n.js?v=7"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #fff;
+        }
+
+        .topbar {
+            position: relative;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #ededed;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #111827;
+            border-bottom: 2px solid #111827;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .order-table {
+            width: 100%;
+        }
+
+        .table-head,
+        .order-row {
+            display: grid;
+            grid-template-columns: 1.05fr 1.35fr 1.1fr .85fr;
+            align-items: center;
+            min-height: 37px;
+            padding: 0 18px;
+            border-bottom: 1px solid #ededed;
+            column-gap: 8px;
+            text-align: center;
+        }
+
+        .table-head {
+            color: #7b8190;
+            font-size: 12px;
+        }
+
+        .order-row {
+            min-height: 58px;
+            color: #111827;
+            font-size: 12px;
+        }
+
+        .project-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .money {
+            color: #ef4444;
+            line-height: 1.5;
+        }
+
+        .time {
+            color: #6b7280;
+            line-height: 1.35;
+        }
+
+        .status {
+            color: #6b7280;
+        }
+
+        .empty {
+            display: flex;
+            justify-content: center;
+            padding-top: 103px;
+        }
+
+        .empty svg {
+            width: 118px;
+            height: 94px;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="back" href="./user.html" aria-label="返回" data-i18n-aria-label="mobile.common.back"></a>
+            <span data-i18n="mobile.invest.title">项目订单</span>
+        </header>
+
+        <section class="order-table">
+            <div class="table-head">
+                <span data-i18n="mobile.invest.project">项目</span>
+                <span data-i18n="mobile.invest.amountIncome">金额/收益</span>
+                <span data-i18n="mobile.invest.time">时间</span>
+                <span data-i18n="mobile.invest.status">状态</span>
+            </div>
+            <div id="orderList">
+                <div class="empty" aria-label="暂无数据" data-i18n-aria-label="mobile.common.noData">
+                    <svg viewBox="0 0 160 120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="g1" x1="30" y1="0" x2="130" y2="110" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ebe8ff"/>
+                                <stop offset="1" stop-color="#9b96ff"/>
+                            </linearGradient>
+                            <linearGradient id="g2" x1="70" y1="36" x2="116" y2="83" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#c8c4ff"/>
+                                <stop offset="1" stop-color="#827df3"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M38 88c8-16 21-25 39-28 21-3 37 3 49 19 3 5 5 10 6 15H31c1-2 2-4 7-6z" fill="#f4f2ff"/>
+                        <path d="M74 44c-6-9-2-19 8-22 13-4 27 6 26 21-1 17-18 31-40 35-9 1-17 1-25-1 18-8 31-18 31-33z" fill="url(#g1)"/>
+                        <path d="M73 48c14 1 26-5 36-17 1 5 0 10-3 16-8 16-24 27-47 32 8-9 13-18 14-31z" fill="url(#g2)" opacity=".85"/>
+                        <circle cx="54" cy="34" r="10" fill="none" stroke="#ddd9ff" stroke-width="3"/>
+                        <circle cx="54" cy="34" r="5" fill="none" stroke="#c8c4ff" stroke-width="2"/>
+                        <path d="M76 52l13 7-13 6z" fill="#7e79ed"/>
+                        <path d="M24 78c4 2 6 5 6 10 0-5 2-8 6-10-4-2-6-5-6-10 0 5-2 8-6 10zM128 74c3 2 5 5 5 9 0-4 2-7 5-9-3-2-5-5-5-9 0 4-2 7-5 9z" fill="#d7d2ff"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        $(function () {
+            I18n.init().then(function () {
+            function statusText(status) {
+                var map = {
+                    1: I18n.t('mobile.invest.running'),
+                    2: I18n.t('mobile.invest.ended'),
+                    3: I18n.t('mobile.invest.stopped')
+                };
+                return map[status] || I18n.t('mobile.invest.unknown');
+            }
+
+            function valueText(value) {
+                if (value === undefined || value === null || value === '') {
+                    return '0.00';
+                }
+                return value;
+            }
+
+            function escapeHtml(value) {
+                return String(value === undefined || value === null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function timeHtml(item) {
+                var start = escapeHtml(item.start_time || '');
+                var end = escapeHtml(item.end_time || '');
+                if (!start && !end) {
+                    return '-';
+                }
+                return '<div>' + (start || '-') + '</div><div>' + (end || '-') + '</div>';
+            }
+
+            function renderList(list) {
+                if (!Array.isArray(list) || !list.length) {
+                    return;
+                }
+
+                var html = list.map(function (item) {
+                    var profit = item.finishprofit || item.nowprofit || '0.00';
+                    return '<div class="order-row">' +
+                        '<div class="project-name">' + escapeHtml(item.yebtitle || item.title || I18n.t('mobile.invest.project')) + '</div>' +
+                        '<div class="money"><div>' + escapeHtml(valueText(item.money)) + '</div><div>' + escapeHtml(valueText(profit)) + '</div></div>' +
+                        '<div class="time">' + timeHtml(item) + '</div>' +
+                        '<div class="status">' + statusText(item.status) + '</div>' +
+                    '</div>';
+                }).join('');
+
+                $('#orderList').html(html);
+            }
+
+            $.ajax({
+                url: '/index/user/invest',
+                type: 'get',
+                dataType: 'json',
+                success: function (res) {
+                    if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                        window.location.href = res.data.redirect;
+                        return;
+                    }
+                    if (res.code === 200) {
+                        renderList(res.data || []);
+                    }
+                }
+            });
+            });
+        });
+    </script>
+</body>
+</html>

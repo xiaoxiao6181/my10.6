@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title data-i18n-document-title="mobile.record.fundTitle">资金明细</title>
+    <script src="/new/recharge_record/jquery.min.js"></script>
+    <script src="./static/utils.js?v=13"></script>
+    <script src="./static/i18n.js?v=8"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: #f3f6fa; color: #1f2933; font-family: Arial, "Microsoft YaHei", sans-serif; }
+        body { display: flex; justify-content: center; }
+        .page { width: 100%; max-width: 420px; min-height: 100vh; background: #f3f6fa; padding-bottom: 24px; }
+        .header { height: 52px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 800; background: #fff; }
+        .back { position: absolute; left: 16px; top: 11px; width: 28px; height: 28px; color: #1f2933; font-size: 34px; line-height: 25px; font-weight: 300; text-decoration: none; }
+        .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 12px 8px; }
+        .summary-card { background: #fff; border-radius: 10px; padding: 10px 8px; text-align: center; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+        .summary-label { font-size: 11px; color: #6b7280; line-height: 1.35; margin-bottom: 6px; }
+        .summary-value { font-size: 15px; font-weight: 700; color: #1677ff; word-break: break-all; }
+        .summary-value.out { color: #ef4444; }
+        .summary-value.income { color: #16a34a; }
+        .table-wrap { margin: 0 12px; background: #fff; border-radius: 10px; overflow: hidden; }
+        .table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .table thead tr { height: 38px; border-bottom: 1px solid #edf0f3; }
+        .table th { color: #1f2933; font-size: 11px; font-weight: 600; text-align: center; padding: 0 2px; }
+        .table th:first-child, .table td:first-child { text-align: left; padding-left: 10px; }
+        .table tbody tr { border-bottom: 1px solid #f0f2f5; }
+        .table td { padding: 10px 4px; color: #4b5563; font-size: 11px; text-align: center; word-break: break-word; vertical-align: top; line-height: 1.35; }
+        .type-recharge { color: #1677ff; }
+        .type-cash { color: #ef4444; }
+        .type-interest { color: #16a34a; }
+        .status-ok { color: #16a34a; }
+        .status-wait { color: #d97706; }
+        .status-fail { color: #dc2626; }
+        .empty { padding: 48px 16px; text-align: center; color: #9ca3af; font-size: 13px; }
+        .loading { padding: 32px; text-align: center; color: #6b7280; font-size: 13px; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <header class="header">
+        <a class="back" href="./user.html">‹</a>
+        <span data-i18n="mobile.record.fundTitle">资金明细</span>
+    </header>
+    <section class="summary" aria-label="summary">
+        <div class="summary-card">
+            <div class="summary-label" data-i18n="mobile.record.fundRechargeSum">充值累计</div>
+            <div class="summary-value" id="sumRecharge">0.00</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label" data-i18n="mobile.record.fundCashSum">提现累计</div>
+            <div class="summary-value out" id="sumCash">0.00</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label" data-i18n="mobile.record.fundInterestSum">利息累计</div>
+            <div class="summary-value income" id="sumInterest">0.00</div>
+        </div>
+    </section>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th data-i18n="mobile.record.time">时间</th>
+                <th data-i18n="mobile.record.type">类型</th>
+                <th data-i18n="mobile.record.method">方式</th>
+                <th data-i18n="mobile.record.amount">金额</th>
+                <th data-i18n="mobile.record.status">状态</th>
+            </tr>
+            </thead>
+            <tbody id="recordBody"></tbody>
+        </table>
+        <div class="loading" id="loadingHint" data-i18n="mobile.common.loading">加载中...</div>
+        <div class="empty" id="emptyHint" style="display:none;" data-i18n="mobile.common.noData">暂无数据</div>
+    </div>
+</main>
+
+<script>
+    function moneyText(n) {
+        var v = parseFloat(n);
+        if (!isFinite(v)) v = 0;
+        return v.toFixed(2);
+    }
+
+    function parseMoney(v) {
+        var n = parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+        return isFinite(n) ? n : 0;
+    }
+
+    function parseTimeKey(t) {
+        if (!t) return 0;
+        var ms = Date.parse(String(t).trim().replace(/-/g, '/'));
+        return isFinite(ms) ? ms : 0;
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function rechargeStatusText(status) {
+        if (String(status) === '1') return I18n.t('mobile.record.success');
+        if (String(status) === '2') return I18n.t('mobile.record.rejected');
+        return I18n.t('mobile.record.pending');
+    }
+
+    function rechargeStatusClass(status) {
+        if (String(status) === '1') return 'status-ok';
+        if (String(status) === '2') return 'status-fail';
+        return 'status-wait';
+    }
+
+    function formatMethodLabel(raw, item) {
+        var s = String(raw == null ? '' : raw).trim();
+        if (/后台(加|减)余额/.test(s)) {
+            var slash = s.search(/[/／]/);
+            if (slash >= 0) {
+                s = s.slice(slash + 1).trim();
+            } else {
+                s = s.replace(/^后台(加|减)余额\s*/, '').trim();
+            }
+        }
+        if (!s && item) {
+            s = String(item.reaolae || item.reason || item.remark || '').trim();
+        }
+        return s || '--';
+    }
+
+    function cashMethodRaw(item) {
+        var bank = String(item.bank || '');
+        var type = item.type != null ? String(item.type) : '';
+        if (/后台(加|减)余额/.test(bank)) return bank;
+        if (/后台(加|减)余额/.test(type)) return type;
+        if (type === '1') return '支付宝';
+        if (type === '3') return 'USDT';
+        if (!type || type === '0' || type === '2') return bank || type;
+        return type || bank;
+    }
+
+    function investStatusText(status) {
+        var map = {
+            1: I18n.t('mobile.invest.running'),
+            2: I18n.t('mobile.invest.ended'),
+            3: I18n.t('mobile.invest.stopped')
+        };
+        return map[status] || I18n.t('mobile.invest.unknown');
+    }
+
+    function fetchList(url) {
+        return $.ajax({ url: url, type: 'GET', dataType: 'json' }).then(function (res) {
+            if (res && res.code === 200 && Array.isArray(res.data)) return res.data;
+            return [];
+        }, function () { return []; });
+    }
+
+    function buildRows(rechargeList, cashList, investList) {
+        var rows = [];
+        var sumRecharge = 0;
+        var sumCash = 0;
+        var sumInterest = 0;
+
+        (rechargeList || []).forEach(function (item) {
+            var amount = parseMoney(item.money);
+            if (String(item.status) === '1') sumRecharge += amount;
+            rows.push({
+                sort: parseTimeKey(item.time),
+                time: item.time || '--',
+                typeKey: 'recharge',
+                typeLabel: I18n.t('mobile.record.rechargeType'),
+                method: formatMethodLabel(item.type, item),
+                amount: moneyText(amount),
+                statusClass: rechargeStatusClass(item.status),
+                statusText: rechargeStatusText(item.status)
+            });
+        });
+
+        (cashList || []).forEach(function (item) {
+            var amount = parseMoney(item.money);
+            if (String(item.status) === '1') sumCash += amount;
+            rows.push({
+                sort: parseTimeKey(item.time),
+                time: item.time || '--',
+                typeKey: 'cash',
+                typeLabel: I18n.t('mobile.record.cashType'),
+                method: formatMethodLabel(cashMethodRaw(item), item),
+                amount: moneyText(amount),
+                statusClass: rechargeStatusClass(item.status),
+                statusText: rechargeStatusText(item.status)
+            });
+        });
+
+        (investList || []).forEach(function (item) {
+            var profit = parseMoney(item.finishprofit != null && item.finishprofit !== '' ? item.finishprofit : item.nowprofit);
+            sumInterest += profit;
+            var time = item.end_time || item.start_time || '--';
+            rows.push({
+                sort: parseTimeKey(time),
+                time: time,
+                typeKey: 'interest',
+                typeLabel: I18n.t('mobile.record.interestType'),
+                method: item.yebtitle || item.title || I18n.t('mobile.invest.project'),
+                amount: moneyText(profit),
+                statusClass: 'status-wait',
+                statusText: investStatusText(item.status)
+            });
+        });
+
+        rows.sort(function (a, b) { return b.sort - a.sort; });
+
+        return { rows: rows, sumRecharge: sumRecharge, sumCash: sumCash, sumInterest: sumInterest };
+    }
+
+    function renderPage(payload) {
+        $('#sumRecharge').text(moneyText(payload.sumRecharge));
+        $('#sumCash').text(moneyText(payload.sumCash));
+        $('#sumInterest').text(moneyText(payload.sumInterest));
+        $('#loadingHint').hide();
+
+        if (!payload.rows.length) {
+            $('#recordBody').html('');
+            $('#emptyHint').show();
+            return;
+        }
+        $('#emptyHint').hide();
+        $('#recordBody').html(payload.rows.map(function (row) {
+            return '<tr>' +
+                '<td>' + escapeHtml(row.time) + '</td>' +
+                '<td class="type-' + row.typeKey + '">' + escapeHtml(row.typeLabel) + '</td>' +
+                '<td>' + escapeHtml(row.method) + '</td>' +
+                '<td>' + escapeHtml(row.amount) + '</td>' +
+                '<td class="' + row.statusClass + '">' + escapeHtml(row.statusText) + '</td>' +
+                '</tr>';
+        }).join(''));
+    }
+
+    $(function () {
+        I18n.init().then(function () {
+            Promise.all([
+                fetchList('/index/user/recharge_record'),
+                fetchList('/index/user/cash_record'),
+                fetchList('/index/user/invest')
+            ]).then(function (lists) {
+                renderPage(buildRows(lists[0], lists[1], lists[2]));
+            });
+        });
+    });
+</script>
+</body>
+</html>

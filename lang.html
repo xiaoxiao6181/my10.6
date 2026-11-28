@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n-document-title="mobile.lang.title">语言设置</title>
+    <script src="/new/invest/jquery.min.js"></script>
+    <script src="./static/utils.js"></script>
+    <script src="./static/i18n.js?v=9"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+
+        .topbar {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #111827;
+            border-bottom: 2px solid #111827;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .lang-card {
+            margin: 16px 14px 0;
+            padding: 0 14px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 8px rgba(31, 41, 55, .05);
+        }
+
+        .lang-row {
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eef0f3;
+            color: #111827;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .lang-row:last-child {
+            border-bottom: 0;
+        }
+
+        .lang-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lang-code {
+            margin-left: 12px;
+            color: #8b93a1;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .check {
+            width: 18px;
+            height: 18px;
+            margin-left: 12px;
+            border-radius: 50%;
+            border: 1px solid #c7ccd6;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .lang-row.active .check {
+            border-color: #1f7cff;
+            background: #1f7cff;
+        }
+
+        .lang-row.active .check::after {
+            content: "";
+            width: 8px;
+            height: 4px;
+            border-left: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(-45deg) translateY(-1px);
+        }
+
+        .empty {
+            padding: 28px 0;
+            color: #8b93a1;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="back" href="javascript:void(0)" aria-label="返回" data-i18n-aria-label="mobile.common.back" id="langBack"></a>
+            <span data-i18n="mobile.lang.title">语言设置</span>
+        </header>
+
+        <section class="lang-card" id="langList">
+            <div class="empty" data-i18n="mobile.common.loading">加载中...</div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            I18n.init().then(function () {
+                refreshPageText(currentLang());
+            });
+
+            var fallbackLangs = [
+                { name: '繁體', lang: 'cht' },
+                { name: '简体', lang: 'zh' },
+                { name: 'English', lang: 'en' }
+            ];
+
+            function currentLang() {
+                return localStorage.getItem('lang') || (window.I18n && I18n.getLang ? I18n.getLang() : 'cht');
+            }
+
+            function refreshPageText(type) {
+                var fallbackTitle = type === 'en' ? 'Language' : '语言设置';
+                var title = I18n.t('mobile.lang.title');
+                if (!title || title === 'mobile.lang.title') {
+                    title = fallbackTitle;
+                }
+
+                document.title = title;
+                $('title[data-i18n-document-title]').text(title);
+                $('[data-i18n="mobile.lang.title"]').text(title);
+                $('[data-i18n-aria-label="mobile.common.back"]').attr('aria-label', I18n.t('mobile.common.back'));
+            }
+
+            function normalizeList(list) {
+                var rows = Array.isArray(list) && list.length ? list.slice() : fallbackLangs.slice();
+                var hasZh = rows.some(function (item) { return item.lang === 'zh'; });
+                var hasEn = rows.some(function (item) { return item.lang === 'en'; });
+
+                if (!hasZh) {
+                    rows.unshift({ name: '简体', lang: 'zh' });
+                }
+                if (!hasEn) {
+                    rows.push({ name: 'English', lang: 'en' });
+                }
+
+                rows = rows.map(function (item) {
+                    if (item && item.lang === 'zh') {
+                        return Object.assign({}, item, { name: '简体' });
+                    }
+                    return item;
+                });
+                return rows.filter(function (item, index, self) {
+                    return item && item.lang && self.findIndex(function (row) { return row.lang === item.lang; }) === index;
+                });
+            }
+
+            function escapeHtml(value) {
+                return String(value === undefined || value === null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderList(list) {
+                var active = currentLang();
+                var html = normalizeList(list).map(function (item) {
+                    var cls = item.lang === active ? ' active' : '';
+                    return '<div class="lang-row' + cls + '" data-lang="' + escapeHtml(item.lang) + '">' +
+                        '<span class="lang-name">' + escapeHtml(item.name || item.lang) + '</span>' +
+                        '<span class="lang-code">' + escapeHtml(item.lang) + '</span>' +
+                        '<span class="check"></span>' +
+                    '</div>';
+                }).join('');
+                $('#langList').html(html || '<div class="empty">' + I18n.t('mobile.lang.noLanguage') + '</div>');
+            }
+
+            function setActiveLang(type) {
+                $('#langList .lang-row').removeClass('active');
+                $('#langList .lang-row').filter(function () {
+                    return String($(this).data('lang')) === String(type);
+                }).addClass('active');
+            }
+
+            function changeLang(type) {
+                localStorage.setItem('lang', type);
+                setActiveLang(type);
+                I18n.changeLanguage(type).then(function () {
+                    window.location.href = './luodi.html';
+                });
+            }
+
+            $('#langBack').on('click', function (e) {
+                e.preventDefault();
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = './index.html';
+                }
+            });
+
+            $('#langList').on('click', '.lang-row', function () {
+                var lang = $(this).data('lang');
+                if (lang && lang !== currentLang()) {
+                    changeLang(lang);
+                }
+            });
+
+            $.ajax({
+                url: '/index/index/getlang',
+                type: 'get',
+                dataType: 'json',
+                success: function (res) {
+                    renderList(res && res.list ? res.list : []);
+                },
+                error: function () {
+                    renderList(fallbackLangs);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

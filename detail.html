@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title data-i18n-document-title="mobile.detail.title">项目详情</title>
+    <script src="/new/product/jquery.min.js"></script>
+    <script src="./static/utils.js?v=8"></script>
+    <script src="./static/i18n.js?v=8"></script>
+    <script src="/new/product/layer.js"></script>
+    <link rel="stylesheet" href="/new/product/layer.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: #f5f6f8; color: #111827; font-family: Arial, "Microsoft YaHei", sans-serif; }
+        body { display: flex; justify-content: center; }
+        .page { width: 100%; max-width: 420px; min-height: 100vh; padding-bottom: 86px; background: #f5f6f8; position: relative; }
+        .hero { min-height: 318px; padding: 20px 20px 18px; background: #3c86d7; color: #fff; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+        .top { height: 30px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 800; }
+        .back { position: absolute; left: 0; top: -1px; width: 28px; height: 28px; color: #fff; font-size: 34px; line-height: 25px; font-weight: 300; text-decoration: none; }
+        .product-title { margin: 26px 0 10px; text-align: center; font-size: 17px; font-weight: 800; }
+        .rate-pill { width: max-content; max-width: 90%; margin: 0 auto 28px; padding: 8px 18px; border-radius: 20px; background: rgba(255,255,255,.2); font-size: 14px; font-weight: 700; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px 4px;
+            text-align: center;
+            align-items: start;
+        }
+        .stat-label { font-size: 11px; line-height: 1.25; opacity: .9; }
+        .stat-value {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.25;
+            font-variant-numeric: tabular-nums;
+            word-break: break-all;
+        }
+        .stats .stat-value#principal,
+        .stats .stat-value#expected,
+        .stats .stat-value#totalProfit {
+            font-size: 11px;
+            letter-spacing: -0.02em;
+        }
+        #countdown {
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0;
+            white-space: nowrap;
+            word-break: normal;
+        }
+        .limit-card { margin-top: 18px; height: 96px; border-radius: 8px; background: #fff; color: #2f72c4; display: grid; grid-template-columns: repeat(2, 1fr); overflow: hidden; }
+        .limit-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-right: 1px solid #e9edf2; font-size: 13px; }
+        .limit-item:last-child { border-right: 0; }
+        .money-icon { width: 35px; height: 35px; border-radius: 50%; border: 2px solid #3e8bd9; display: grid; place-items: center; font-size: 23px; font-weight: 700; position: relative; }
+        .money-icon:before, .money-icon:after { content: ""; position: absolute; width: 8px; height: 2px; background: #3e8bd9; top: 2px; }
+        .money-icon:before { left: -3px; transform: rotate(-35deg); }
+        .money-icon:after { right: -3px; transform: rotate(35deg); }
+        .desc-card { margin: 10px 16px 0; padding: 16px 17px 20px; border-radius: 8px; background: #fff; box-shadow: 0 4px 12px rgba(31,41,55,.06); }
+        .desc-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 16px; font-weight: 800; }
+        .desc-title:before { content: ""; width: 4px; height: 15px; border-radius: 3px; background: #2c83db; }
+        .desc-text { font-size: 15px; line-height: 1.75; color: #1f2933; white-space: pre-wrap; }
+        .bottom-actions { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 420px; height: 76px; padding: 11px 37px; background: rgba(255,255,255,.96); border-top: 1px solid #e6e8ec; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bottom-actions button { height: 44px; border-radius: 8px; font-size: 15px; font-weight: 800; }
+        .disabled-btn { border: 1px solid #e1e5eb; background: #fff; color: #9aa3ad; }
+        .primary-btn { border: 0; background: #3e87d9; color: #fff; }
+        .sheet-mask { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.32); }
+        .sheet-mask.show { display: flex; }
+        .sheet { width: 100%; max-width: 380px; margin: 0 20px; padding: 10px 20px 24px; border-radius: 14px 14px 0 0; background: #fff; box-shadow: 0 -10px 24px rgba(31,41,55,.18); }
+        .sheet-bar { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 4px; background: #dfe3e8; }
+        .sheet-title { text-align: center; font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+        .balance-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; color: #8b95a1; font-size: 13px; }
+        .balance-row strong { color: #111827; font-size: 18px; }
+        .form-field { height: 52px; margin-bottom: 14px; padding: 0 14px; border-radius: 10px; border: 1px solid #e5eaf0; background: #f9fafb; display: grid; grid-template-columns: 1fr 128px; align-items: center; }
+        .form-field.focus { border-color: #2b84e5; box-shadow: 0 0 0 2px rgba(43,132,229,.12); background: #fff; }
+        .form-field label { color: #697386; font-size: 14px; }
+        .form-field input { width: 100%; border: 0; outline: 0; background: transparent; color: #111827; font-size: 15px; text-align: right; }
+        .profit-row { height: 34px; display: flex; align-items: center; justify-content: space-between; color: #697386; font-size: 15px; margin-bottom: 14px; }
+        .profit-row strong { color: #111827; font-size: 18px; }
+        .confirm-btn { width: 100%; height: 46px; border: 0; border-radius: 7px; background: #3e87d9; color: #fff; font-size: 16px; font-weight: 800; }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="hero">
+        <div class="top">
+            <a class="back" href="javascript:history.back()">‹</a>
+            <span data-i18n="mobile.detail.title">项目详情</span>
+        </div>
+        <div class="product-title" id="title">—</div>
+        <div class="rate-pill"><span data-i18n="mobile.detail.currentRate">当前利率</span>: <span id="rate">1.86</span>%</div>
+        <div class="stats">
+            <div><div class="stat-label" data-i18n="mobile.detail.principal">总本金</div><div class="stat-value" id="principal">0</div></div>
+            <div><div class="stat-label" data-i18n="mobile.detail.expectedIncome">预计收益</div><div class="stat-value" id="expected">0</div></div>
+            <div><div class="stat-label" data-i18n="mobile.detail.totalIncome">累计收益</div><div class="stat-value" id="totalProfit">0</div></div>
+            <div><div class="stat-label" data-i18n="mobile.detail.incomeCountdown">收益倒计时</div><div class="stat-value" id="countdown">—</div></div>
+        </div>
+        <div class="limit-card">
+            <div class="limit-item"><span class="money-icon">¥</span><span><span data-i18n="mobile.detail.minTransfer">最低转入</span>¥<b id="minMoney">1000.00</b></span></div>
+            <div class="limit-item"><span class="money-icon">¥</span><span><span data-i18n="mobile.detail.maxTransfer">最高转入</span>¥<b id="maxMoney">50000.00</b></span></div>
+        </div>
+    </section>
+
+    <section class="desc-card">
+        <div class="desc-title" data-i18n="mobile.detail.projectDesc">项目说明</div>
+        <div class="desc-text" id="descText">—</div>
+    </section>
+</main>
+
+<div class="bottom-actions">
+    <button class="disabled-btn" type="button" data-i18n="mobile.detail.notEnded">项目未结束</button>
+    <button class="primary-btn" id="openSheet" type="button" data-i18n="mobile.detail.quickTransfer">快速转入</button>
+</div>
+
+<div class="sheet-mask" id="sheetMask">
+    <section class="sheet">
+        <div class="sheet-bar"></div>
+        <div class="sheet-title" data-i18n="mobile.detail.quickTransfer">快速转入</div>
+        <div style="text-align: center; font-size: 14px; color: #8b95a1; margin-bottom: 5px;"><span><span data-i18n="mobile.detail.transferRange">可转入区间</span> ¥<span id="sheetMin">1000.00</span> ~ ¥<span id="sheetMax">50000.00</span></span></div>
+        <div class="balance-row">
+            <span data-i18n="mobile.detail.accountBalance">账户余额</span>
+            <strong>¥<span id="balance">0.00</span></strong>
+        </div>
+        <div class="balance-row" id="dailyBuyRow" style="display:none;">
+            <span data-i18n="mobile.user.dailyBuyLimit">可购买次数</span>
+            <strong id="dailyBuyText">--</strong>
+        </div>
+        <div class="form-field" id="moneyWrap">
+            <label data-i18n="mobile.detail.transferAmount">转入金额</label>
+            <input id="money" type="number" inputmode="decimal" placeholder="请输入金额" data-i18n-placeholder="mobile.detail.amountPlaceholder">
+        </div>
+        <div class="form-field" id="pwdWrap">
+            <label data-i18n="mobile.detail.tradePassword">交易密码</label>
+            <input id="pwd" type="password" placeholder="请输入交易密码" data-i18n-placeholder="mobile.detail.tradePasswordPlaceholder">
+        </div>
+        <div class="profit-row"><span data-i18n="mobile.detail.expectedIncomeRef">预计收益（参考）</span><strong id="profitPreview">—</strong></div>
+        <button class="confirm-btn" id="confirmBtn" type="button" data-i18n="mobile.detail.confirmTransfer">确认转入</button>
+    </section>
+</div>
+
+<script>
+    var id = resolveDetailIdFromPage();
+    var product = { ru_min: '1000.00', ru_max: '50000.00', lily: '1.86' };
+    var userInfo = { money: '0.00' };
+    var countdownEndTime = 0;
+    var countdownTimer = null;
+
+    function toast(message, callback) {
+        if (window.layer && layer.msg) {
+            layer.msg(message, { time: 1200 }, callback || function () {});
+        } else {
+            alert(message);
+            if (callback) callback();
+        }
+    }
+
+    function formatMoney(value) {
+        var n = parseFloat(value);
+        return isNaN(n) ? '0.00' : n.toFixed(2);
+    }
+
+    function updateProfit() {
+        var money = parseFloat($('#money').val());
+        var rate = parseFloat(product.lily || 0);
+        if (!money || money <= 0 || !rate) {
+            $('#profitPreview').text('—');
+            return;
+        }
+        $('#profitPreview').text('¥' + formatMoney(money * rate / 100));
+    }
+
+    function openSheet() {
+        if (!id) return toast(I18n.t('mobile.detail.missingProject'));
+        if (userInfo.can_buy_product === false || userInfo.can_buy_product === 0 || userInfo.can_buy_product === '0') {
+            var denyMsg = I18n.t('mobile.detail.cannotBuy');
+            if (!denyMsg || denyMsg === 'mobile.detail.cannotBuy') denyMsg = '您暂时无法购买此产品';
+            return toast(denyMsg);
+        }
+        $('#sheetMask').addClass('show');
+        $('#money').focus();
+    }
+
+    function closeSheet(event) {
+        if (event.target.id === 'sheetMask') {
+            $('#sheetMask').removeClass('show');
+        }
+    }
+
+    function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+    }
+
+    function formatCountdownSeconds(remain) {
+        remain = Math.max(0, Math.floor(remain));
+        if (remain <= 0) return I18n.t('mobile.detail.noTransfer');
+        var d = Math.floor(remain / 86400);
+        var h = Math.floor((remain % 86400) / 3600);
+        var m = Math.floor((remain % 3600) / 60);
+        var s = remain % 60;
+        var hms = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+        return d > 0 ? (d + '天 ' + hms) : hms;
+    }
+
+    function stopCountdownTimer() {
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+    }
+
+    function updateCountdownDisplay() {
+        if (!countdownEndTime || countdownEndTime <= 0) {
+            $('#countdown').text(I18n.t('mobile.detail.noTransfer'));
+            stopCountdownTimer();
+            return;
+        }
+        var remain = countdownEndTime - Math.floor(Date.now() / 1000);
+        if (remain <= 0) {
+            $('#countdown').text(I18n.t('mobile.detail.noTransfer'));
+            stopCountdownTimer();
+            return;
+        }
+        $('#countdown').text(formatCountdownSeconds(remain));
+    }
+
+    function startCountdown(endTime) {
+        stopCountdownTimer();
+        countdownEndTime = parseInt(endTime, 10) || 0;
+        updateCountdownDisplay();
+        if (countdownEndTime > 0) {
+            countdownTimer = setInterval(updateCountdownDisplay, 1000);
+        }
+    }
+
+    function renderDetail(data) {
+        product = data.productInfo || product;
+        userInfo = data.userInfo || userInfo;
+        var title = product.title || '—';
+        var rate = product.lily || product.rate || '—';
+        $('#title').text(title);
+        $('#rate').text(rate);
+
+        // 总本金
+        $('#principal').text(formatMoney(data.hasmoney || 0));
+        // 累计收益
+        $('#totalProfit').text(formatMoney(data.haslixi || 0));
+        // 预计收益 = 本金 * 利率 / 100 (日化收益参考)
+        var estimate = parseFloat(data.hasmoney || 0) * parseFloat(rate || 0) / 100;
+        $('#expected').text(formatMoney(estimate));
+        startCountdown(data.end_time || 0);
+
+        $('#minMoney,#sheetMin').text(formatMoney(product.ru_min || 1000));
+        $('#maxMoney,#sheetMax').text(formatMoney(product.ru_max || 50000));
+        $('#balance').text(formatMoney(userInfo.money || 0));
+        var limit = parseInt(userInfo.daily_buy_limit || 0, 10);
+        if (limit > 0) {
+            var left = (userInfo.today_buy_left != null) ? parseInt(userInfo.today_buy_left, 10) : Math.max(0, limit - parseInt(userInfo.today_buy_count || 0, 10));
+            $('#dailyBuyText').text(left + ' / ' + limit);
+            $('#dailyBuyRow').show();
+        } else {
+            $('#dailyBuyRow').hide();
+        }
+        if (product.remark) $('#descText').text(product.remark);
+    }
+
+    function submitTransfer() {
+        var money = $.trim($('#money').val());
+        var pwd = $('#pwd').val();
+        if (!id) return toast(I18n.t('mobile.detail.missingProject'));
+        if (!money) return toast(I18n.t('mobile.detail.amountRequired'));
+        if (!pwd) return toast(I18n.t('mobile.detail.tradePasswordRequired'));
+        $.ajax({
+            url: '/index/index/doform',
+            type: 'POST',
+            dataType: 'json',
+            data: { id: id, money: money, pwd: pwd },
+            success: function (res) {
+                if (res.code === 200) {
+                    toast(res.msg || I18n.t('mobile.detail.transferSuccess'), function () {
+                        window.location.href = res.data || detailPageUrl(id);
+                    });
+                } else {
+                    toast(res.msg || res.info || I18n.t('mobile.detail.transferFailed'));
+                }
+            },
+            error: function () {
+                toast(I18n.t('mobile.common.networkError'));
+            }
+        });
+    }
+
+    $(function () {
+        I18n.init().then(function () {
+        $('#openSheet').on('click', openSheet);
+        $('#sheetMask').on('click', closeSheet);
+        $('#money').on('input', updateProfit).on('focus', function () { $('#moneyWrap').addClass('focus'); }).on('blur', function () { $('#moneyWrap').removeClass('focus'); });
+        $('#pwd').on('focus', function () { $('#pwdWrap').addClass('focus'); }).on('blur', function () { $('#pwdWrap').removeClass('focus'); });
+        $('#confirmBtn').on('click', submitTransfer);
+
+        if (!id) {
+            toast(I18n.t('mobile.detail.missingProject'));
+            return;
+        }
+        $.ajax({
+            url: '/index/index/detail?id=' + encodeURIComponent(id),
+            type: 'GET',
+            dataType: 'json',
+            success: function (res) {
+                if (res.code === 200 && res.data) {
+                    renderDetail(res.data);
+                }
+            }
+        });
+        });
+    });
+
+    window.addEventListener('beforeunload', stopCountdownTimer);
+</script>
+</body>
+</html>

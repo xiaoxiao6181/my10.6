@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n-document-title="mobile.password.fundTitle">资金密码</title>
+    <script src="/new/info3/jquery.min.js"></script>
+    <script src="./static/utils.js"></script>
+    <script src="./static/i18n.js?v=7"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #fff;
+        }
+
+        .topbar {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #111827;
+            border-bottom: 2px solid #111827;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .form {
+            padding: 18px 12px 0;
+        }
+
+        .form-row {
+            min-height: 56px;
+            display: grid;
+            grid-template-columns: 130px 1fr 28px;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 15px;
+        }
+
+        .form-row label {
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .field {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: #111827;
+            font: inherit;
+        }
+
+        .field::placeholder {
+            color: #b7bdc6;
+        }
+
+        .eye {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            background: transparent;
+            color: #a3a7ad;
+            cursor: pointer;
+        }
+
+        .eye svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .submit-wrap {
+            padding: 31px 18px 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 45px;
+            border: 0;
+            border-radius: 24px;
+            background: #6870f8;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-btn:active {
+            opacity: .86;
+        }
+
+        .submit-btn[disabled] {
+            opacity: .65;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="back" href="./user.html" aria-label="返回" data-i18n-aria-label="mobile.common.back"></a>
+            <span data-i18n="mobile.password.fundTitle">资金密码</span>
+        </header>
+
+        <section class="form">
+            <div class="form-row">
+                <label for="oldpwd" data-i18n="mobile.password.old">原始密码</label>
+                <input class="field" id="oldpwd" type="password" placeholder="请输入原始密码" data-i18n-placeholder="mobile.password.oldPlaceholder">
+                <button class="eye" type="button" data-target="oldpwd" aria-label="显示密码" data-i18n-aria-label="mobile.password.show">
+                    <svg viewBox="0 0 24 24"><path d="M3 12s3.5-5 9-5 9 5 9 5-3.5 5-9 5-9-5-9-5z"></path><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"></path><path d="M4 4l16 16"></path></svg>
+                </button>
+            </div>
+            <div class="form-row">
+                <label for="pwd" data-i18n="mobile.password.new">新密码</label>
+                <input class="field" id="pwd" type="password" placeholder="请输入新密码" data-i18n-placeholder="mobile.password.newPlaceholder">
+                <button class="eye" type="button" data-target="pwd" aria-label="显示密码" data-i18n-aria-label="mobile.password.show">
+                    <svg viewBox="0 0 24 24"><path d="M3 12s3.5-5 9-5 9 5 9 5-3.5 5-9 5-9-5-9-5z"></path><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"></path><path d="M4 4l16 16"></path></svg>
+                </button>
+            </div>
+            <div class="form-row">
+                <label for="pwd2" data-i18n="mobile.password.confirm">确认密码</label>
+                <input class="field" id="pwd2" type="password" placeholder="请再次输入新密码" data-i18n-placeholder="mobile.password.confirmPlaceholder">
+                <button class="eye" type="button" data-target="pwd2" aria-label="显示密码" data-i18n-aria-label="mobile.password.show">
+                    <svg viewBox="0 0 24 24"><path d="M3 12s3.5-5 9-5 9 5 9 5-3.5 5-9 5-9-5-9-5z"></path><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"></path><path d="M4 4l16 16"></path></svg>
+                </button>
+            </div>
+
+            <div class="submit-wrap">
+                <button class="submit-btn" id="submitBtn" type="button" data-i18n="mobile.common.save">保存</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            function showMessage(message) {
+                alert(message || I18n.t('mobile.common.failed'));
+            }
+
+            function validate() {
+                var oldpwd = $('#oldpwd').val();
+                var pwd = $('#pwd').val();
+                var pwd2 = $('#pwd2').val();
+
+                if (oldpwd.length < 6 || oldpwd.length > 16) {
+                    return I18n.t('mobile.password.oldLengthError');
+                }
+                if (pwd.length < 6 || pwd.length > 16) {
+                    return I18n.t('mobile.password.newLengthError');
+                }
+                if (pwd !== pwd2) {
+                    return I18n.t('mobile.password.mismatch');
+                }
+                return '';
+            }
+
+            function submitPassword() {
+                var error = validate();
+                if (error) {
+                    showMessage(error);
+                    return;
+                }
+
+                $('#submitBtn').prop('disabled', true);
+                $.ajax({
+                    type: 'post',
+                    url: '/index/user/pwd_pay',
+                    dataType: 'json',
+                    data: {
+                        oldpwd: $('#oldpwd').val(),
+                        pwd: $('#pwd').val(),
+                        pwd2: $('#pwd2').val()
+                    },
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+                        if (res.code === 1 || res.code === 200) {
+                            showMessage(res.info || res.msg || I18n.t('mobile.common.saveSuccess'));
+                            window.location.href = './user.html';
+                            return;
+                        }
+                        showMessage(res.info || res.msg || I18n.t('mobile.common.saveFailed'));
+                    },
+                    error: function () {
+                        showMessage(I18n.t('mobile.common.saveRetryFailed'));
+                    },
+                    complete: function () {
+                        $('#submitBtn').prop('disabled', false);
+                    }
+                });
+            }
+
+            $('.eye').on('click', function () {
+                var input = $('#' + $(this).data('target'));
+                input.attr('type', input.attr('type') === 'password' ? 'text' : 'password');
+            });
+            $('#submitBtn').on('click', submitPassword);
+        })();
+    </script>
+</body>
+</html>

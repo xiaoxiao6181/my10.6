@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html style="font-size: 50px;">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport">
+        <title data-i18n="xtsz">系統設置</title>
+        <link rel="stylesheet" href="/new/setting/font-awesome.min.css">
+        <link rel="stylesheet" href="/new/setting/record.css?v=1">
+		<script src="/new/login/jquery.min.js"></script>
+		<script src="./static/utils.js"></script>
+		<script src="./static/i18n.js?v=7"></script>
+        <script src="/new/setting/rem.js"></script>
+        <style type="text/css">
+            body {
+                background: #fff;
+            }
+
+            ul li {
+                list-style-type: none;
+            }
+
+            .functionbox {
+                width: 93%;
+                margin: 0.2rem auto auto;
+            }
+
+            .functionbox > li {
+                margin: auto;
+                display: flex;
+                border-bottom: 0.01rem solid #d9d9d9;
+            }
+
+            .function {
+                padding: 0.1rem;
+                width: 100%;
+            }
+
+            .function > img {
+                height: 0.5rem;
+                margin: auto;
+            }
+
+            .function > span {
+                font-size: 0.30rem;
+                line-height: 0.5rem;
+                float: right;
+                width: calc(100% - 0.8rem);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="headerbox">
+            <header>
+                <a href="javascript:history.go(-1);">
+                    <img style="width:0.24rem;height: 0.44rem;" src="/new/setting/record_fanhui.png" alt="退出">
+                </a>
+                <span data-i18n="xtsz">系統設置</span>
+            </header>
+        </div>
+        <ul class="functionbox">
+            <li>
+                <a class="function" href="./certification.html">
+                    <img style="width: 25px;margin-left: 3px;" src="/new/login/zhanghu.png" alt="">
+                    <span data-i18n="xggrsz">修改個人資料</span>
+                </a>
+            </li>
+            <li>
+                <a class="function" href="./pwd_login.html">
+                    <img style="width: 25px;margin-left: 3px;" src="/new/login/mima.png" alt="">
+                    <span data-i18n="xgdlmm">修改登錄密碼</span>
+                </a>
+            </li>
+            <li>
+                <a class="function" href="./pwd_pay.html">
+                    <img style="width: 30px;" src="/new/setting/shezhi.png" alt="">
+                    <span data-i18n="xgzfmm">修改支付密碼</span>
+                </a>
+            </li>
+        </ul>
+    </body>
+	<script>
+		I18n.init().then(() => {})
+	</script>
+</html>

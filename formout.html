@@ -1,0 +1,252 @@
+<html lang="en" style="font-size: 32px">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="user-scalable=no,width=device-width"/>
+        <meta name="format-detection" content="telephone=no, email=no"/>
+        <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <meta name="mobile-web-app-capable" content="yes"/>
+        <meta name="msapplication-tap-highlight" content="no"/>
+        <title>立即轉出</title>
+        <style>
+            html, body, #app {
+                font-family: "Helvetica Neue", Helvetica, STHeiTi, sans-serif;
+            }
+
+            a, img {
+                -webkit-touch-callout: none;
+            }
+
+            html, body {
+                -webkit-user-select: none;
+                user-select: none;
+            }
+        </style>
+        <script>
+            var bslua = navigator.userAgent;
+            localStorage.setItem("dev_no", '');
+            localStorage.setItem("step", 0);
+            localStorage.setItem("dev_type", '');
+            if (bslua.indexOf('bsl') >= 0) {
+
+                function bslstep(s) {
+                    if (s) {
+                        localStorage.setItem("step", s);
+                    } else {
+                        console.log("error")
+                    }
+                }
+
+                function bslid(dev_no) {
+                    localStorage.setItem("dev_type", 'ios');
+                    localStorage.setItem("dev_no", dev_no);
+                    if (dev_no.indexOf('-') < 0) {
+                        //BSL.OpenStep();
+                        localStorage.setItem("dev_type", 'android');
+                    }
+                }
+                function appFinishiLoad() {
+                    BSL.PhoneID('bslid');
+                }
+
+                function callDown(status, url) {
+                    return true;
+                }
+            }
+
+            const baseSize = 32
+
+            // 设置 rem 函数
+            function setRem() {
+                // 当前页面宽度相对于 750 宽的缩放比例，可根据自己需要修改。
+                const scale = document.documentElement.clientWidth / 375
+                // 设置页面根节点字体大小
+                document.documentElement.style.fontSize = baseSize * Math.min(scale, 2) + 'px'
+            }
+
+            // 初始化
+            setRem();
+            // 改变窗口大小时重新设置 rem
+            window.onresize = function() {
+                setRem()
+            }
+        </script>
+        <link href="/style/Public/zxwl/index/css/chunk-1b7ee7c9.ad2b55ae.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-35d4eab5.e879f4d6.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-3a83b106.9f0905f9.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-580c1535.748502ae.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-588f73fe.f9903e6f.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-6ca3d83a.35584a26.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-70468b0f.76880628.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-8c9c3aca.d97068c7.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/chunk-c8890872.809ad6a1.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/detail.2bad74da.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/home.7d9822cb.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/jifen.842469c7.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/login.c4abf851.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/reg.0c681ebb.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/task.d13cd1f6.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/user.e022af09.css" rel="prefetch"/>
+        <link href="/style/Public/zxwl/index/css/app.e10c5fd8.css" rel="preload" as="style"/>
+        <link href="/style/Public/zxwl/index/css/chunk-vendors.b80cca4a.css" rel="preload" as="style"/>
+        <link href="/style/Public/zxwl/index/css/chunk-vendors.b80cca4a.css" rel="stylesheet"/>
+        <link href="/style/Public/zxwl/index/css/app.e10c5fd8.css" rel="stylesheet"/>
+        <meta name="apple-mobile-web-app-capable" content="no"/>
+        <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+        <meta name="apple-mobile-web-app-title" content="sport-h5"/>
+        <link rel="stylesheet" type="text/css" href="/style/Public/zxwl/index/css/chunk-580c1535.748502ae.css"/>
+        <link rel="stylesheet" type="text/css" href="/style/Public/zxwl/index/css/chunk-1b7ee7c9.ad2b55ae.css"/>
+        <script type="text/javascript" src="/style/Public/mobile/js/adaptive.js"></script>
+        <script type="text/javascript" src="/style/Public/mobile/js/jquery-1.9.1.min.js"></script>
+		<script src="./static/utils.js"></script>
+
+		<script src="./static/i18n.js?v=7"></script>
+        <script type="text/javascript" src="/style/Public/mobile/js/public.js"></script>
+        <script type="text/javascript">
+            
+        </script>
+   
+		
+		<div id="msgBox" style="width: 100%;background-color: rgba(0,0,0,0.25);height: 1000px;position: fixed;top: 0;left: 0;z-index: 9999;font-size:0.4rem;display: none;">
+		    <div style="width: 80%;margin-top: 40%;margin-left: 10%;background-color: #fff;border-radius: 5px;overflow: hidden;">
+		        <div id="msgTitle" style="padding:10px 20px;background-color: #4f79bc;color:#fff;" data-i18n="ts">提示</div>
+		        <div id="msgContent" style="padding:20px;line-height:0.4rem;" data-i18n="nr">内容</div>
+		        <div id="msgBtn" style="padding: 10px 20px;text-align: right;border-top: 1px solid #eee;">
+		            <input data-i18n-value="queding" type="button" value="確定" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;"/>
+		            <input data-i18n-value="quxiao" type="button" value="取消" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;"/>
+		        </div>
+		    </div>
+		</div>
+    </head>
+    <body>
+        <div data-v-482aa650="" id="app">
+            <div data-v-1f19f674="" data-v-482aa650="" class="caifu-detail">
+                <div data-v-1f19f674="" class="van-nav-bar van-hairline--bottom" style="z-index: 1;">
+                    <div data-v-1f19f674="" class="van-nav-bar__left">
+                        <i data-v-1f19f674="" class="van-icon van-icon-arrow-left van-nav-bar__arrow"></i>
+                        <a href="javascript:history.back();">
+                            <span data-v-1f19f674="" class="van-nav-bar__text" data-i18n="fh">返回</span>
+                        </a>
+                    </div>
+                    <div data-v-1f19f674="" class="van-nav-bar__title van-ellipsis" data-i18n="zc">轉出</div>
+                    <div data-v-1f19f674="" class="van-nav-bar__right">
+                        <span data-v-1f19f674="" class="van-nav-bar__text" data-i18n="jygz">交易規則</span>
+                    </div>
+                </div>
+                <form data-v-1f19f674="" class="overflow">
+                    <input type="hidden" value="10" name="id" id="idValue"/>
+                    <div data-v-1f19f674="" class="van-cell-group van-hairline--top-bottom van-panel">
+                        <div data-v-1f19f674="" class="van-cell van-panel__header">
+                            <div data-v-1f19f674="" class="van-cell__title">
+                                <span data-v-1f19f674="" data-i18n="zcje">轉出金額</span>
+                            </div>
+                            <div data-v-1f19f674="" class="van-cell__value van-panel__header-value">
+                                <span data-v-1f19f674="" data-i18n="kzcje">理財中金額: </span>
+                                <span class="span_num">
+									<span data-i18n="hbbs">￥</span>
+                                    <strong id="lcmoney">0</strong>
+                                </span>
+                            </div>
+                        </div>
+                        <div data-v-1f19f674="" class="van-panel__content">
+                            <div data-v-1f19f674="" class="content">
+                                <div data-v-1f19f674="" class="input van-hairline--bottom">
+                                    <span data-v-1f19f674="" data-i18n="hbbs">￥</span>
+                                    <input data-v-1f19f674="" data-i18n-placeholder="srzcje" type="number" name="money" id="money" placeholder="輸入轉出金額" style="border: 0px;"/>
+                                </div>
+                                <div data-v-1f19f674="" class="input van-hairline--bottom">
+                                    <input data-v-1f19f674="" data-i18n-placeholder="qrwdlmm" type="password" placeholder="密碼:支付密碼" name="pwd" id="pwd" style="border: 0px;"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-v-1f19f674="" class="btn-info">
+                        <div data-v-1f19f674="" class="contract">
+                            <div data-v-1f19f674="" role="checkbox" tabindex="0" aria-checked="true" class="van-checkbox">
+                                <div class="van-checkbox__icon van-checkbox__icon--round van-checkbox__icon--checked">
+                                    <i class="van-icon van-icon-success"></i>
+                                </div>
+                                <span class="van-checkbox__label">
+                                    <span  data-i18n="ty">同意</span><a data-v-1f19f674="" href="javascript:;" style="color: rgb(46, 130, 210);"><span  data-i18n="xgxy">《相關協議》</span></a>
+                                    ，<span  data-i18n="bzxlcknczdfx">並知曉理財可能存在的風險</span>
+                                </span>
+                            </div>
+                        </div>
+                        <input data-i18n="ty" data-v-1f19f674="" class="btn van-button van-button--info van-button--normal van-button--block" type="button" id="sub_btn" value="立即轉出" class="input_btn">
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script>
+			I18n.init().then(() => {})
+			let id =getUrlParams('id')
+			function msg(title, content, type, url) {
+			    $("#msgTitle").html(title);
+			    $("#msgContent").html(content);
+			    if (type == 1) {
+			        var btn = `<input type="button" value="${I18n.t('queding')}" onclick="$(\'#msgBox\').hide();" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;font-size:0.4rem"/>`;
+			    } else {
+			        var btn = `<input type="button" value="${I18n.t('queding')}" onclick="history.go(-1)" style="background-color: #4f79bc;color:#fff;border: none;padding:5px 10px;font-size:0.4rem"/>`;
+			    }
+			    $("#msgBtn").html(btn);
+			    $("#msgBox").show();
+			}
+            $(function() {
+				$.ajax({
+				    url: "/index/index/formout?id="+id,
+				    type: "get",
+				    dataType: "json",
+				    success: function(res) {
+						console.log(res)
+						if(res.code==200){
+							$('#lcmoney').text(res.data.withdrawalInfo.count)
+						}
+					},
+				})
+                $("#sub_btn").on('click', function() {
+                    var money = $("#money").val();
+                    var minNum = Number(1000.00);
+                    var maxNum = Number(100000.00);
+                    var lcmoney = Number($("#lcmoney").text());
+        
+                    var pass = $("#pwd").val()
+                    // if (money < minNum) {
+                    //     msg("錯誤", "轉出金額不能小於" + minNum + "！", 1);
+                    //     return false;
+                    // }
+                    // if (money > maxNum) {
+                    //     msg("錯誤", "轉出金額不能大於" + maxNum + "元！", 1);
+                    //     return false;
+                    // }
+                    // if (money > lcmoney) {
+                    //     msg("錯誤", "最大可轉出金額為"+lcmoney+"元！", 1);
+                    //     return false;
+                    // }
+                    // var pwd = $("#pwd").val();
+                    // if (pwd.length < 6 || pwd.length > 16) {
+                    //     msg("錯誤", "請輸入正確的交易密码！", 1);
+                    //     return false;
+                    // }
+                    var url = "/index/index/doformout";
+                    $.ajax({
+                        type: "POST",
+                        url: url,
+                        data: {
+                            money: money,
+                            pwd: pass,
+                            id: id
+                        },
+                        dataType: "json",
+                        success: function(result) {
+                            if (result.code == 200) {
+                                msg(I18n.t('czcg'), result.msg, 2, result.data);
+                            } else {
+                                msg(I18n.t('czsb'), result.msg, 1);
+                            }
+                        }
+                    });
+                });
+            });
+        </script>
+    </body>
+</html>

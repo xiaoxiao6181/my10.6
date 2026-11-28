@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title data-i18n-document-title="mobile.recharge.title">用户充值</title>
+    <script>
+        (function (global) {
+            function ensureAppMsg() {
+                var mask = document.getElementById('appMsgMask');
+                if (mask) {
+                    return mask;
+                }
+                mask = document.createElement('div');
+                mask.id = 'appMsgMask';
+                mask.style.cssText = 'display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);';
+                mask.innerHTML = '<div style="width:100%;max-width:280px;background:#fff;border-radius:14px;overflow:hidden;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.18);"><div id="appMsgText" style="padding:28px 20px 18px;color:#111;font-size:16px;line-height:1.55;word-break:break-word;white-space:pre-wrap;"></div><button type="button" id="appMsgOk" style="width:100%;height:48px;border:0;border-top:1px solid #eee;background:#fff;color:#1988ff;font-size:17px;font-weight:600;">确定</button></div>';
+                (document.body || document.documentElement).appendChild(mask);
+                return mask;
+            }
+            function showAppMessage(message, onClose) {
+                message = message == null ? '' : String(message);
+                var mask = ensureAppMsg();
+                var text = document.getElementById('appMsgText');
+                var btn = document.getElementById('appMsgOk');
+                if (text) {
+                    text.textContent = message;
+                }
+                if (btn) {
+                    btn.textContent = (global.I18n && I18n.t) ? (I18n.t('mobile.common.confirm') || '确定') : '确定';
+                    btn.onclick = function () {
+                        mask.style.display = 'none';
+                        mask.classList.remove('show');
+                        if (typeof onClose === 'function') {
+                            onClose();
+                        }
+                    };
+                }
+                mask.style.display = 'flex';
+                mask.classList.add('show');
+            }
+            global.showAppMessage = showAppMessage;
+            global.alert = function (message) {
+                showAppMessage(message);
+            };
+        })(window);
+    </script>
+    <script src="/new/recharge/jquery.min.js"></script>
+    <script src="./static/utils.js?v=13"></script>
+    <script src="./static/i18n.js?v=7"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: #f2f4f7;
+            color: #111827;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .page {
+            min-height: 100vh;
+            background: #fff;
+        }
+
+        .topbar {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #ededed;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .back {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-left: 2px solid #1988ff;
+            border-bottom: 2px solid #1988ff;
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .form-row {
+            min-height: 53px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid #ededed;
+            font-size: 15px;
+        }
+
+        .form-row label {
+            color: #111827;
+        }
+
+        .value,
+        .field {
+            min-width: 0;
+            text-align: center;
+            color: #111827;
+            font-size: 15px;
+        }
+
+        .field {
+            width: 100%;
+            border: 0;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .field::placeholder {
+            color: #b7bdc6;
+        }
+
+        .select-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-wrap select {
+            width: 100%;
+            height: 40px;
+            padding: 0 40px 0 15px;
+            border: 1px solid #d6d6d6;
+            border-radius: 7px;
+            outline: none;
+            appearance: none;
+            background: #fff;
+            color: #111827;
+            font: inherit;
+        }
+
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #b7b7b7;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .submit-wrap {
+            padding: 38px 53px 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            border: 0;
+            border-radius: 28px;
+            background: #93c9f9;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color .18s ease, opacity .18s ease;
+        }
+
+        .submit-btn.active {
+            background: #1f7cff;
+        }
+
+        .submit-btn:active {
+            opacity: .86;
+        }
+
+        .submit-btn[disabled] {
+            opacity: .65;
+            cursor: default;
+        }
+
+        .app-msg-mask {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, .45);
+        }
+
+        .app-msg-mask.show {
+            display: flex;
+        }
+
+        .app-msg-box {
+            width: 100%;
+            max-width: 280px;
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+        }
+
+        .app-msg-text {
+            padding: 28px 20px 18px;
+            color: #111;
+            font-size: 16px;
+            line-height: 1.55;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .app-msg-ok {
+            width: 100%;
+            height: 48px;
+            border: 0;
+            border-top: 1px solid #eee;
+            background: #fff;
+            color: #1988ff;
+            font-size: 17px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="back" href="./user.html" aria-label="返回" data-i18n-aria-label="mobile.common.back"></a>
+            <span data-i18n="mobile.recharge.title">用户充值</span>
+        </header>
+
+        <section class="form">
+            <div class="form-row">
+                <label data-i18n="mobile.recharge.balance">当前余额</label>
+                <span class="value" id="balance">0.00</span>
+            </div>
+            <!--
+            <div class="form-row">
+                <label data-i18n="mobile.recharge.payType">支付类型</label>
+                <span class="value" id="payTypeText">手机银行转账</span>
+            </div>
+            -->
+            <div class="form-row">
+                <label for="amount" data-i18n="mobile.recharge.amount">充值金额</label>
+                <input class="field" id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="输入充值金额" data-i18n-placeholder="mobile.recharge.amountPlaceholder">
+            </div>
+            <div class="form-row">
+                <label for="currency" data-i18n="mobile.recharge.currency">选择币种:</label>
+                <div class="select-wrap">
+                    <select id="currency">
+                        <option value="">请选择</option>
+                    </select>
+                </div>
+            </div>
+            <!--
+            <div class="form-row">
+                <label data-i18n="mobile.recharge.cnyAmount">人民币金额</label>
+                <span class="value" id="cnyAmount">0.00</span>
+            </div>
+            -->
+            <div class="form-row">
+                <label data-i18n="mobile.recharge.actualCredit">实际到账港币</label>
+                <span class="value" id="actualCredit">0.00</span>
+            </div>
+        </section>
+
+        <div class="submit-wrap">
+            <button class="submit-btn" id="submitBtn" type="button" data-i18n="mobile.common.submit">提交</button>
+        </div>
+    </main>
+    <div class="app-msg-mask" id="appMsgMask">
+        <div class="app-msg-box">
+            <div class="app-msg-text" id="appMsgText"></div>
+            <button class="app-msg-ok" id="appMsgOk" type="button">确定</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+
+            function moneyText(value) {
+                var number = parseFloat(value);
+                if (!isFinite(number) || number <= 0) {
+                    return '0.00';
+                }
+                return number.toFixed(2);
+            }
+
+            function showMessage(message) {
+                if (window.showAppMessage) {
+                    showAppMessage(message);
+                    return;
+                }
+                var mask = document.getElementById('appMsgMask');
+                var text = document.getElementById('appMsgText');
+                if (mask && text) {
+                    text.textContent = message || '';
+                    mask.classList.add('show');
+                }
+            }
+
+            function loadUserInfo() {
+                $.ajax({
+                    url: '/index/user/recharge',
+                    type: 'get',
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res.code === 200 && res.data && res.data.userInfo) {
+                            $('#balance').text(moneyText(res.data.userInfo.money));
+                        }
+                    }
+                });
+            }
+
+            function getSelectedRate() {
+                var rate = parseFloat($('#currency option:selected').attr('data-rate'));
+                return isFinite(rate) && rate > 0 ? rate : 1;
+            }
+
+            function loadPayType() {
+                $.ajax({
+                    url: '/index/index/getpay',
+                    type: 'get',
+                    data: { scene: 'recharge' },
+                    dataType: 'json',
+                    success: function (res) {
+                        var list = res.list || (res.data && res.data.list) || res.data || [];
+                        if (!Array.isArray(list) || !list.length) {
+                            return;
+                        }
+
+                        var html = '<option value="">请选择</option>';
+                        list.forEach(function (item) {
+                            if (item && item.name) {
+                                html += '<option value="' + item.name + '" data-id="' + (item.id || '') + '" data-rate="' + (item.rate || 1) + '" data-img="' + (item.img || '') + '" data-usdt="' + (item.usdt_url || '') + '" data-desc="' + (item.desc || '') + '" data-username="' + (item.username || '') + '">' + item.name + '</option>';
+                            }
+                        });
+                        $('#currency').html(html);
+                        updateSubmitState();
+                    }
+                });
+            }
+
+            function updateSubmitState() {
+                var numericMoney = parseFloat($('#amount').val());
+                var rate = getSelectedRate();
+                var actualCredit = isFinite(numericMoney) && numericMoney > 0 ? numericMoney * rate : 0;
+                // $('#cnyAmount').text(moneyText($('#amount').val()));
+                $('#actualCredit').text(moneyText(actualCredit));
+                $('#submitBtn').toggleClass('active', isFinite(numericMoney) && numericMoney > 0 && !!$('#currency').val());
+            }
+
+            function submitRecharge() {
+                var money = $.trim($('#amount').val());
+                var numericMoney = parseFloat(money);
+                var selected = $('#currency option:selected');
+                var payName = selected.val();
+
+                if (!payName) {
+                    showMessage('请选择币种');
+                    return;
+                }
+                if (!isFinite(numericMoney) || numericMoney <= 0) {
+                    showMessage(I18n.t('mobile.recharge.amountRequired'));
+                    return;
+                }
+
+                $('#submitBtn').prop('disabled', true);
+                $.ajax({
+                    type: 'post',
+                    url: '/index/user/dorecharge',
+                    dataType: 'json',
+                    data: {
+                        money: numericMoney.toFixed(2),
+                        type: payName,
+                        remark: selected.text() || ''
+                    },
+                    success: function (res) {
+                        if ((res.code === 401 || res.code === 403) && res.data && res.data.redirect) {
+                            window.location.href = res.data.redirect;
+                            return;
+                        }
+
+                        showMessage(res.info || res.msg || I18n.t('mobile.common.submitSuccess'));
+                        if (res.code === 1 || res.code === 200) {
+                            setTimeout(function () {
+                                window.location.href = './user.html';
+                            }, 800);
+                        }
+                    },
+                    error: function () {
+                        showMessage(I18n.t('mobile.common.submitRetryFailed'));
+                    },
+                    complete: function () {
+                        $('#submitBtn').prop('disabled', false);
+                    }
+                });
+            }
+
+            $('#amount,#currency').on('input change', updateSubmitState);
+            $('#submitBtn').on('click', submitRecharge);
+            $('#appMsgOk').on('click', function () {
+                $('#appMsgMask').removeClass('show');
+            });
+
+            loadUserInfo();
+            loadPayType();
+            updateSubmitState();
+        })();
+    </script>
+</body>
+</html>

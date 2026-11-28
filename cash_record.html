@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title data-i18n-document-title="mobile.record.cashTitle">提现记录</title>
+    <script src="/new/cash_record/jquery.min.js"></script>
+    <script src="./static/utils.js?v=4"></script>
+    <script src="./static/i18n.js?v=7"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: #f3f6fa; color: #1f2933; font-family: Arial, "Microsoft YaHei", sans-serif; }
+        body { display: flex; justify-content: center; }
+        .page { width: 100%; max-width: 420px; min-height: 100vh; background: #fff; }
+        .header { height: 52px; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 800; }
+        .back { position: absolute; left: 16px; top: 11px; width: 28px; height: 28px; color: #1f2933; font-size: 34px; line-height: 25px; font-weight: 300; text-decoration: none; }
+        .table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .table thead tr { height: 38px; border-bottom: 1px solid #edf0f3; }
+        .table th { color: #1f2933; font-size: 12px; font-weight: 400; text-align: center; }
+        .table th:first-child, .table td:first-child { text-align: left; padding-left: 18px; }
+        .table th:last-child, .table td:last-child { padding-right: 12px; }
+        .table tbody tr { min-height: 44px; border-bottom: 1px solid #f0f2f5; }
+        .table td { padding: 10px 4px; color: #4b5563; font-size: 12px; text-align: center; word-break: break-word; }
+        .status-ok { color: #16a34a; }
+        .status-wait { color: #d97706; }
+        .status-fail { color: #dc2626; }
+        .empty-space { height: calc(100vh - 90px); }
+    </style>
+</head>
+<body>
+<main class="page">
+    <header class="header">
+        <a class="back" href="javascript:history.back()">‹</a>
+        <span data-i18n="mobile.record.cashTitle">提现记录</span>
+    </header>
+    <table class="table">
+        <thead>
+        <tr>
+            <th data-i18n="mobile.record.time">时间</th>
+            <th data-i18n="mobile.record.method">方式</th>
+            <th data-i18n="mobile.record.amount">金额</th>
+            <th data-i18n="mobile.record.status">状态</th>
+            <th data-i18n="mobile.record.audit">审核</th>
+        </tr>
+        </thead>
+        <tbody id="recordBody"></tbody>
+    </table>
+    <div class="empty-space" id="emptySpace"></div>
+</main>
+
+<script>
+    function statusText(status) {
+        if (String(status) === '1') return I18n.t('mobile.record.success');
+        if (String(status) === '2') return I18n.t('mobile.record.rejected');
+        return I18n.t('mobile.record.pending');
+    }
+
+    function statusClass(status) {
+        if (String(status) === '1') return 'status-ok';
+        if (String(status) === '2') return 'status-fail';
+        return 'status-wait';
+    }
+
+    function auditText(item) {
+        if (String(item.status) === '2') return item.reaolae || item.reason || I18n.t('mobile.record.notApproved');
+        if (String(item.status) === '1') return I18n.t('mobile.record.approved');
+        return I18n.t('mobile.record.waitingAudit');
+    }
+
+    function formatMethodLabel(raw, item) {
+        var s = String(raw == null ? '' : raw).trim();
+        if (/后台(加|减)余额/.test(s)) {
+            var slash = s.search(/[/／]/);
+            if (slash >= 0) {
+                s = s.slice(slash + 1).trim();
+            } else {
+                s = s.replace(/^后台(加|减)余额\s*/, '').trim();
+            }
+        }
+        if (!s && item) {
+            s = String(item.reaolae || item.reason || item.remark || '').trim();
+        }
+        return s || '--';
+    }
+
+    function methodText(item) {
+        var bank = String(item.bank || '');
+        var type = item.type != null ? String(item.type) : '';
+        if (/后台(加|减)余额/.test(bank)) return formatMethodLabel(bank, item);
+        if (/后台(加|减)余额/.test(type)) return formatMethodLabel(type, item);
+        if (type === '1') return '支付宝';
+        if (type === '3') return 'USDT';
+        if (!type || type === '0' || type === '2') return bank || type || '--';
+        return formatMethodLabel(type || bank, item);
+    }
+
+    function renderRows(list) {
+        if (!list || !list.length) {
+            $('#recordBody').html('');
+            $('#emptySpace').show();
+            return;
+        }
+        $('#emptySpace').hide();
+        $('#recordBody').html(list.map(function (item) {
+            return '<tr>' +
+                '<td>' + (item.time || '') + '</td>' +
+                '<td>' + methodText(item) + '</td>' +
+                '<td>' + (item.money || '0.00') + '</td>' +
+                '<td class="' + statusClass(item.status) + '">' + statusText(item.status) + '</td>' +
+                '<td>' + auditText(item) + '</td>' +
+                '</tr>';
+        }).join(''));
+    }
+
+    $(function () {
+        I18n.init().then(function () {
+        $.ajax({
+            url: '/index/user/cash_record',
+            type: 'GET',
+            dataType: 'json',
+            success: function (res) {
+                renderRows(res.code === 200 ? res.data : []);
+            },
+            error: function () {
+                renderRows([]);
+            }
+        });
+        });
+    });
+</script>
+</body>
+</html>
